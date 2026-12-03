@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, FileText } from 'lucide-react';
 import { PROJECTS, type Project } from '../data/projectCaseStudies';
 import ProjectDetails from './ProjectDetails';
 
@@ -124,6 +124,15 @@ export default function ProjectsSection({ filter, setFilter }: ProjectsSectionPr
 function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
   return <article className={`proj-card reveal-on-scroll delay-${index + 1}`}>
     <div className={`project-art art-${project.type}`} aria-hidden="true"><img className="project-art-image" src={project.image} alt="" loading="lazy" /></div>
-    <div className="pc-body"><div className="pc-top"><span className="pc-num">{project.n}</span><span className="pc-tag">{project.tag}</span></div><h3 className="pc-title">{project.title}</h3><p className="pc-desc">{project.desc}</p><div className="pc-stack">{project.stack.map(tag => <span key={tag} className="pc-chip">{tag}</span>)}</div><button className="project-case-open" type="button" onClick={onOpen} aria-label={`Read ${project.title} case study`}>Explore the project</button></div>
+    <div className="pc-body">
+      <div className="pc-top"><span className="pc-num">{project.n}</span><span className="pc-tag">{project.tag}</span></div>
+      <h3 className="pc-title">{project.title}</h3>
+      <p className="pc-desc">{project.desc}</p>
+      <div className="pc-stack">{project.stack.map(tag => <span key={tag} className="pc-chip">{tag}</span>)}</div>
+    </div>
+    <button className="project-case-open" type="button" onClick={onOpen} aria-label={`Explore project: ${project.title}`}>
+      <span className="project-case-label">Explore project</span>
+      <span className="project-case-icon" aria-hidden="true"><FileText size={22} strokeWidth={1.5} /></span>
+    </button>
   </article>;
 }

@@ -3,6 +3,9 @@
   --case-ink: #1a1e22;
   --case-muted: #61686c;
   --case-line: #dcdfda;
+  --case-focus: var(--case-accent);
+  --case-scroll-track: #eeece5;
+  --case-scroll-thumb: #b39a73;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -76,11 +79,11 @@
 .case-capabilities p { margin-top: 12px; color: #596368; font-size: 1rem; line-height: 1.75; }
 .case-study-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #b39a73 #eeece5;
+  scrollbar-color: var(--case-scroll-thumb) var(--case-scroll-track);
 }
 .case-study-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
-.case-study-scroll::-webkit-scrollbar-track { background: #eeece5; }
-.case-study-scroll::-webkit-scrollbar-thumb { background: #b39a73; border: 2px solid #eeece5; border-radius: 20px; }
+.case-study-scroll::-webkit-scrollbar-track { background: var(--case-scroll-track); }
+.case-study-scroll::-webkit-scrollbar-thumb { background: var(--case-scroll-thumb); border: 2px solid var(--case-scroll-track); border-radius: 20px; }
 .case-study-scroll::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 #case-architecture > .case-section-heading h2 {
   font: 400 clamp(2.6rem, 4.8vw, 4.4rem)/1.02 var(--font-serif);
@@ -192,7 +195,7 @@
 .architecture-component-list small { display: block; margin-top: 7px; color: #8c8f7d; font: 400 0.8125rem/1.4 var(--font-ui); }
 .case-architecture.is-expanded { position: fixed; inset: 16px; z-index: 40; display: flex; flex-direction: column; margin: 0; border-radius: 16px; box-shadow: 0 0 0 100vmax #282b2559, 0 20px 80px #342c2224; }
 .case-architecture.is-expanded .architecture-canvas { flex: 1; min-height: 0; }
-.case-architecture.is-expanded .architecture-inspector { max-height: 28dvh; overflow: auto; scrollbar-width: thin; scrollbar-color: #b39a73 #fcfaf5; }
+.case-architecture.is-expanded .architecture-inspector { max-height: 28dvh; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--case-scroll-thumb) var(--case-scroll-track); }
 .case-decision-list article { display: grid; grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr); gap: 36px; padding: 28px 0; border-top: 1px solid var(--case-line); }
 .case-decision-list h3 { max-width: 350px; font: 500 1.35rem/1.35 var(--font-ui); letter-spacing: -0.035em; }
 .case-decision-list p { color: #566267; font: 400 1rem/1.8 var(--font-ui); }
@@ -204,10 +207,8 @@
 .case-footer > div > button { display: block; margin-top: 18px; max-width: 680px; font: 500 clamp(1.8rem, 3.7vw, 3.2rem)/1.1 var(--font-ui); letter-spacing: -0.045em; }
 .case-footer > div > button > span { display: block; margin-top: 14px; color: #64716b; font: 400 0.875rem var(--font-ui); letter-spacing: 0; }
 .case-return { min-height: 44px; font: 500 0.875rem var(--font-ui); white-space: nowrap; }
-.project-case-open { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; margin-top: auto; padding: 9px 0; border: 0; border-bottom: 1px solid var(--border-md); color: var(--fg); background: none; font: 500 0.875rem var(--font-ui); }
-.project-case-open:hover { border-color: var(--fg); }
-.project-details-dialog button:focus-visible, .project-details-dialog a:focus-visible { outline: 2px solid var(--case-accent); outline-offset: 4px; }
-.architecture-canvas:focus-visible { outline: 2px solid var(--case-accent); outline-offset: -3px; }
+.project-details-dialog :is(button, a, input):focus-visible { outline: 2px solid var(--case-focus); outline-offset: 4px; }
+.architecture-canvas:focus-visible { outline: 2px solid var(--case-focus); outline-offset: -3px; }
 @keyframes case-appear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (max-width: 900px) {
   .case-intro-bottom { align-items: start; flex-direction: column; }

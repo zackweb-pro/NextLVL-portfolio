@@ -1251,6 +1251,7 @@
   transform: translate(10px, -10px);
 }
 .pc-body {
+  flex: 1 0 auto;
   padding: 23px 23px 26px;
   min-height: 270px;
   display: flex;
@@ -1262,6 +1263,91 @@
 }
 .pc-body .pc-btn {
   margin-top: auto;
+}
+
+.project-case-open {
+  --case-action-rule: color-mix(in srgb, var(--gold) 32%, var(--border));
+  --case-action-paper: color-mix(in srgb, var(--gold) 7%, var(--bg));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  min-height: 58px;
+  padding: 0;
+  border-top: 1px solid var(--case-action-rule);
+  background: color-mix(in srgb, var(--gold) 5%, transparent);
+  color: var(--fg);
+  text-align: left;
+  font: 600 0.9375rem/1.25 var(--font-ui);
+  letter-spacing: -0.015em;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.project-case-label {
+  margin: 0 18px 0 22px;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 180ms ease;
+}
+
+.project-case-icon {
+  position: relative;
+  display: grid;
+  flex: 0 0 62px;
+  align-self: stretch;
+  place-items: center;
+  border-left: 1px solid var(--case-action-rule);
+  background: color-mix(in srgb, var(--gold) 7%, transparent);
+  color: var(--brand-outline);
+}
+
+.project-case-icon::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 20px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: var(--case-action-paper);
+  transform: translate(3px, -2px) rotate(12deg);
+  transition: transform 220ms ease;
+}
+
+.project-case-icon svg {
+  position: relative;
+  transform: translate(-2px, 1px) rotate(-8deg);
+  transition: transform 220ms ease;
+}
+
+.project-case-icon svg path:first-child {
+  fill: var(--case-action-paper);
+}
+
+.project-case-open:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 15%, transparent);
+}
+
+.project-case-open:is(:hover, :focus-visible) .project-case-label {
+  text-decoration-color: var(--brand-outline);
+}
+
+.project-case-open:is(:hover, :focus-visible) .project-case-icon::before {
+  transform: translate(5px, -2px) rotate(18deg);
+}
+
+.project-case-open:is(:hover, :focus-visible) .project-case-icon svg {
+  transform: translate(-4px, -2px) rotate(-12deg);
+}
+
+.project-case-open:focus-visible {
+  outline: 2px solid var(--brand-outline);
+  outline-offset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-case-open, .project-case-label, .project-case-icon::before, .project-case-icon svg { transition: none; }
 }
 
 /* Project art variants */
@@ -2584,7 +2670,7 @@
   display: flex;
   align-items: center;
   gap: 0;
-  color: #101214;
+  color: var(--brand-ink);
   transform: translateX(-50%);
   transition: opacity 80ms linear;
 }
@@ -2604,11 +2690,11 @@
   display: flex;
   align-items: center;
   margin-left: -6px;
-  color: #101214;
+  color: var(--brand-ink);
   font: 800 clamp(34px, 2.75vw, 48px)/0.9 var(--font-ui);
   letter-spacing: -0.065em;
   text-transform: uppercase;
-  -webkit-text-stroke: 1px #c88d3f;
+  -webkit-text-stroke: 1px var(--brand-outline);
   paint-order: stroke fill;
   text-shadow: 0 2px 14px color-mix(in srgb, var(--bg) 76%, transparent);
 }
@@ -2667,7 +2753,7 @@
   width: 19px;
   height: 2px;
   border-radius: 999px;
-  background: #151719;
+  background: var(--brand-ink);
 }
 
 .ham-btn::before {
@@ -2676,18 +2762,18 @@
   height: 16px;
   background: linear-gradient(
     to bottom,
-    #151719 0 2px,
+    var(--brand-ink) 0 2px,
     transparent 2px 7px,
-    #151719 7px 9px,
+    var(--brand-ink) 7px 9px,
     transparent 9px 14px,
-    #151719 14px 16px
+    var(--brand-ink) 14px 16px
   );
 }
 
 .ham-btn.ham-open::before {
   background:
-    linear-gradient(45deg, transparent 45%, #151719 46% 54%, transparent 55%),
-    linear-gradient(-45deg, transparent 45%, #151719 46% 54%, transparent 55%);
+    linear-gradient(45deg, transparent 45%, var(--brand-ink) 46% 54%, transparent 55%),
+    linear-gradient(-45deg, transparent 45%, var(--brand-ink) 46% 54%, transparent 55%);
 }
 
 .hero-top-nav {
@@ -3094,32 +3180,6 @@
 .dock-item:hover .dock-icon-wrap {
   border-color: rgba(210, 161, 88, 0.5);
   background: #fff;
-}
-
-[data-theme="dark"] .reference-hero {
-  background:
-    radial-gradient(circle at 83% 62%, rgba(222, 181, 119, 0.12), transparent 27%),
-    linear-gradient(108deg, #fffefb 0%, #fbfaf6 58%, #f8f2e8 100%);
-  color: #16181a;
-}
-
-[data-theme="dark"] .reference-grid {
-  opacity: 0.72;
-  background-image: radial-gradient(rgba(215, 161, 81, 0.52) 0.85px, transparent 0.9px);
-}
-
-[data-theme="dark"] .reference-copy h1,
-[data-theme="dark"] .reference-copy p,
-[data-theme="dark"] .reference-kicker {
-  color: inherit;
-}
-
-[data-theme="dark"] .reference-copy h1 em {
-  color: #d5a05a;
-}
-
-[data-theme="dark"] .portrait-stage img {
-  filter: saturate(0.92) contrast(1.03);
 }
 
 @media (max-width: 1120px) {

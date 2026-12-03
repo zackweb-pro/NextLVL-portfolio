@@ -27,7 +27,7 @@ export function Terminal() {
   return <div className="terminal" onClick={() => inputRef.current?.focus()}><div className="term-bar"><span className="tdot red" /><span className="tdot yellow" /><span className="tdot green" /><span className="term-title">macmini — ~zackweb-sh — 120×30</span></div><div className="term-body" ref={bodyRef}>{history.map((line, index) => <div key={index} className={`tline tline-${line.type}`}><span className="ttext">{line.text}</span></div>)}<div className="tline tline-active"><span className="tprompt">zackweb:~$ </span><input ref={inputRef} className="term-input" value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') run(input); }} aria-label="terminal input" /></div></div></div>;
 }
 
-export function HamburgerMenu(_props: { theme: string; toggleTheme?: () => void }) { void _props;
+export function HamburgerMenu() {
   const [open, setOpen] = useState(false);
   const links = [{ label: 'Home', href: '#home' }, { label: 'Projects', href: '#projects' }, { label: 'Experience', href: '#experience' }, { label: 'Education', href: '#education' }, { label: 'Certifications', href: '#certifications' }, { label: 'Contact', href: '#contact' }];
   const navigateTo = (href: string) => (event: MouseEvent<HTMLAnchorElement>) => {

@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
+  color-scheme: light;
   --bg:         #fbfaf7;
   --fg:         #111111;
   --fg-muted:   rgba(17,17,17,0.72);
@@ -15,6 +16,8 @@
   --hero-bg:    #fbfaf7;
   --hero-fg:    #1d1e20;
   --gold:       #d2a158;
+  --brand-ink:  #101214;
+  --brand-outline: #c88d3f;
 
   --font-display: 'Bebas Neue', sans-serif;
   --font-serif:   'Cormorant Garamond', serif;
@@ -22,19 +25,24 @@
   --font-ui:      'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-[data-theme="dark"] {
-  --bg:         #0d0d0d;
-  --fg:         #f0ede8;
-  --fg-muted:   rgba(240,237,232,0.72);
-  --fg-dim:     rgba(240,237,232,0.48);
-  --surface:    #f0ede8;
-  --surface-fg: #111111;
-  --border:     rgba(240,237,232,0.18);
-  --border-md:  rgba(240,237,232,0.3);
-  --stroke:     #f0ede8;
-
-  --hero-bg:    #0d0d0d;
-  --hero-fg:    #f0ede8;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:         #151412;
+  --fg:         #f5efe5;
+  --fg-muted:   #c1b8ab;
+  --fg-dim:     #a99f91;
+  --surface:    #e6b978;
+  --surface-fg: #21170f;
+  --border:     #3a342d;
+  --border-md:  #5e5142;
+  --stroke:     #e4dace;
+  --panel:      #1d1b18;
+  --panel-raised: #26221d;
+  --gold:       #e6b978;
+  --hero-bg:    var(--bg);
+  --hero-fg:    var(--fg);
+  --brand-ink:  var(--fg);
+  --brand-outline: #9a784e;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -49,7 +57,6 @@ body {
   font-family: var(--font-mono);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  transition: background 0.4s, color 0.4s;
 }
 
 button { cursor: pointer; }

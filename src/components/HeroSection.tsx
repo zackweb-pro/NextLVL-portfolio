@@ -7,6 +7,7 @@ import CertificationsSection from './CertificationsSection';
 import ContactSection from './ContactSection';
 import { HamburgerMenu } from './PortfolioChrome';
 import ScrollRail from './ScrollRail';
+import ThemeLamp from './ThemeLamp';
 import '../styles/HeroSection.css';
 import '../styles/ScrollRail.css';
 
@@ -22,7 +23,7 @@ export default function HeroSection({ theme, toggleTheme }: { theme: string; tog
     return () => observer.disconnect();
   }, [projectFilter]);
 
-  return <div className="page-wrap" data-theme={theme}>
+  return <div className="page-wrap">
     <a className="persistent-logo" href="#home" aria-label="ZACKWEB — go to home">
       <span className="persistent-logo-mark" aria-hidden="true">
         <img src="/assets/zackweb-logo.png" alt="" />
@@ -39,7 +40,8 @@ export default function HeroSection({ theme, toggleTheme }: { theme: string; tog
         ))}
       </span>
     </a>
-    <HamburgerMenu theme={theme} toggleTheme={toggleTheme} />
+    <ThemeLamp dark={theme === 'dark'} onToggle={toggleTheme} />
+    <HamburgerMenu />
     <ScrollRail />
     <HomeSection heroRef={heroRef} />
     <ProjectsSection filter={projectFilter} setFilter={setProjectFilter} />

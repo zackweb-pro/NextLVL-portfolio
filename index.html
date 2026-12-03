@@ -6,6 +6,18 @@
     <link rel="apple-touch-icon" href="/assets/zackweb-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f4f1ec" />
+    <style>html[data-theme="dark"] { color-scheme: dark; background: var(--bg, #151412); }</style>
+    <script>
+      (() => {
+        let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        try {
+          const saved = localStorage.getItem('zo-theme');
+          if (saved === 'light' || saved === 'dark') theme = saved;
+        } catch { /* Storage can be unavailable in private contexts. */ }
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151412' : '#f4f1ec';
+      })();
+    </script>
     <meta name="author" content="Zakaria Oumghar" />
     <meta name="description" content="Zakaria Oumghar — delivery software engineer crafting elegant, reliable digital experiences, web applications and scalable software systems." />
     <meta name="keywords" content="Zakaria Oumghar, software engineer, full-stack developer, delivery software engineer, React, Spring Boot, Java, portfolio" />

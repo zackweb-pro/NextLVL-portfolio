@@ -275,9 +275,9 @@ export default function ScrollRail() {
             ));
             const characterStart = heroOrder * stagger * 0.5;
             const characterHasDeparted = heroProgress > characterStart;
-            color = `color-mix(in srgb, #101214 ${(1 - moveProgress) * 100}%, var(--fg))`;
+            color = `color-mix(in srgb, var(--brand-ink) ${(1 - moveProgress) * 100}%, var(--fg))`;
             fontWeight = Math.round(lerp(800, 700, moveProgress));
-            textStroke = `${1 - moveProgress}px #c88d3f`;
+            textStroke = `${1 - moveProgress}px var(--brand-outline)`;
             if (origin) {
               const sourceY = origin.y;
               x = bezier(origin.x, lerp(origin.x, pastX, 0.78), pastX, moveProgress);
