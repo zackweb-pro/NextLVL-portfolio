@@ -104,7 +104,7 @@ export default function ThemeLamp({ dark, onToggle }: { dark: boolean; onToggle:
       const offsetX = tip.x - ANCHOR.x;
       gripRef.current = { x: tip.x, y: tip.y };
       handle!.style.transform = `translate(${offsetX}px, ${tip.y}px) translate(-50%, -13px) rotate(${angle}rad)`;
-      hint!.style.transform = `translate(${clamp(offsetX, -70, 54) - 25}px, ${clamp(tip.y + 2, 12, HEIGHT - 32)}px)`;
+      hint!.style.transform = `translate(${clamp(offsetX, -54, 70) + 25}px, ${clamp(tip.y + 2, 12, HEIGHT - 32)}px)`;
       if (!context) return;
       context.clearRect(0, 0, WIDTH, HEIGHT);
       const chain = new Path2D();

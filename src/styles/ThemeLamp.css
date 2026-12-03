@@ -14,7 +14,7 @@
   --lamp-light: #fff3ca;
   position: absolute;
   top: 0;
-  right: calc(clamp(22px, 2.7vw, 42px) + 62px);
+  left: clamp(74px, 6.8vw, 104px);
 }
 
 .theme-lamp-cap {
@@ -106,7 +106,7 @@
 .theme-lamp-hint {
   position: absolute;
   top: 0;
-  right: 0;
+  left: 0;
   width: max-content;
   visibility: hidden;
   padding: 6px 8px;
@@ -144,12 +144,4 @@
 
 @media (hover: hover) {
   .theme-lamp-anchor:not([data-pull]) .theme-lamp-handle:hover + .theme-lamp-hint { visibility: visible; }
-}
-
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .theme-lamp-anchor { right: calc(var(--instrument-rail) + 42px); }
-}
-
-@media (max-width: 560px) {
-  .theme-lamp-anchor { right: 71px; }
 }

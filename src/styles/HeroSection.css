@@ -3812,6 +3812,10 @@
     margin-top: 0;
   }
 
+  .portrait-note {
+    left: 98px;
+  }
+
   .reference-copy {
     padding: 38px 18px 0;
   }
