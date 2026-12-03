@@ -95,9 +95,6 @@
 [data-theme="dark"] :is(.experience-item.is-latest .experience-main strong, .experience-latest-badge) {
   color: var(--gold);
 }
-[data-theme="dark"] .logo-animation-frame { isolation: isolate; mix-blend-mode: screen; }
-[data-theme="dark"] .logo-lottie { filter: grayscale(1) invert(1) contrast(1.12) sepia(0.18); }
-[data-theme="dark"] .watermark-cover { background: #000; }
 
 /* Project case studies */
 [data-theme="dark"] .project-details-dialog {

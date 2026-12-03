@@ -40,6 +40,21 @@ const LoadingScreen = ({ onComplete }: LoadingScreenProps) => {
       role="status"
       aria-label="Loading Zackweb portfolio"
     >
+      <svg className="loader-filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="loader-dark-ink" colorInterpolationFilters="sRGB">
+            {/* Bright pixels become transparent. Keep the source alpha for empty frames. */}
+            <feColorMatrix
+              type="matrix"
+              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.24 -0.80 -0.08 0 1.06"
+              result="inkMask"
+            />
+            <feComposite in="inkMask" in2="SourceAlpha" operator="in" result="visibleInk" />
+            <feFlood className="loader-dark-ink-color" result="themeInk" />
+            <feComposite in="themeInk" in2="visibleInk" operator="in" />
+          </filter>
+        </defs>
+      </svg>
       <div className="logo-animation-frame">
         <LottieLight
           src={ANIMATION_PATH}

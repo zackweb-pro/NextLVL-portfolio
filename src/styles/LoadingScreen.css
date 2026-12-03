@@ -31,6 +31,19 @@
   height: 100%;
 }
 
+.loader-filter-defs {
+  position: absolute;
+  pointer-events: none;
+}
+
+.loader-dark-ink-color {
+  flood-color: var(--hero-fg);
+}
+
+[data-theme="dark"] .logo-lottie > svg {
+  filter: url("#loader-dark-ink");
+}
+
 .watermark-cover {
   position: absolute;
   right: 0;
