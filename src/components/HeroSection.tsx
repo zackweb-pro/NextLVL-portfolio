@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import HomeSection from './HomeSection';
 import ProjectsSection from './ProjectsSection';
+import EngineeringIceberg from './EngineeringIceberg';
 import ExperienceSection from './ExperienceSection';
 import EducationSection from './EducationSection';
 import CertificationsSection from './CertificationsSection';
@@ -45,6 +46,7 @@ export default function HeroSection({ theme, toggleTheme }: { theme: string; tog
     <ScrollRail />
     <HomeSection heroRef={heroRef} />
     <ProjectsSection filter={projectFilter} setFilter={setProjectFilter} />
+    <EngineeringIceberg />
     <ExperienceSection />
     <EducationSection />
     <CertificationsSection />

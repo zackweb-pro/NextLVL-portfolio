@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowRight, FileText } from 'lucide-react';
-import { PROJECTS, type Project } from '../data/projectCaseStudies';
+import { ArrowRight, FileText, LockKeyhole } from 'lucide-react';
+import { PROJECTS, type PortfolioProject, type Project } from '../data/projectCaseStudies';
 import ProjectDetails from './ProjectDetails';
 
 const FILTERS = ['All work', 'Web applications', 'Mobile applications', 'Extensions', 'Other'];
+const caseStudies = PROJECTS.filter((project): project is Project => !project.confidential);
 type ProjectsSectionProps = { filter: string; setFilter: (filter: string) => void };
 
 export default function ProjectsSection({ filter, setFilter }: ProjectsSectionProps) {
@@ -12,21 +13,32 @@ export default function ProjectsSection({ filter, setFilter }: ProjectsSectionPr
   const [isDragging, setIsDragging] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [selectedSlug, setSelectedSlug] = useState(() => window.location.hash.startsWith('#project/') ? window.location.hash.slice(9) : null);
-  const selectedProject = PROJECTS.find(project => project.slug === selectedSlug);
-  const nextProject = PROJECTS[(PROJECTS.findIndex(project => project.slug === selectedSlug) + 1) % PROJECTS.length];
+  const selectedProject = caseStudies.find(project => project.slug === selectedSlug);
+  const nextProject = caseStudies[(caseStudies.findIndex(project => project.slug === selectedSlug) + 1) % caseStudies.length];
   const filteredProjects = PROJECTS.filter(project => filter === 'All work' || project.categories.includes(filter));
   const visibleProjects = showAll ? filteredProjects : filteredProjects.slice(0, 3);
   const hiddenCount = filteredProjects.length - visibleProjects.length;
 
   useEffect(() => {
-    const synchronizeProject = () => setSelectedSlug(window.location.hash.startsWith('#project/') ? window.location.hash.slice(9) : null);
+    const synchronizeProject = () => {
+      const slug = window.location.hash.startsWith('#project/') ? window.location.hash.slice(9) : null;
+      if (PROJECTS.some(project => project.slug === slug && project.confidential)) {
+        window.history.replaceState(null, '', '#projects');
+        setFilter('All work');
+        setSelectedSlug(null);
+        document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' });
+        return;
+      }
+      setSelectedSlug(slug);
+    };
+    synchronizeProject();
     window.addEventListener('popstate', synchronizeProject);
     window.addEventListener('hashchange', synchronizeProject);
     return () => {
       window.removeEventListener('popstate', synchronizeProject);
       window.removeEventListener('hashchange', synchronizeProject);
     };
-  }, []);
+  }, [setFilter]);
 
   const openProject = (project: Project) => {
     window.history.pushState({ ...window.history.state, projectDetails: true }, '', `#project/${project.slug}`);
@@ -106,14 +118,14 @@ export default function ProjectsSection({ filter, setFilter }: ProjectsSectionPr
         aria-label="Projects carousel. Drag horizontally or use the arrow keys to explore."
       >
         <div className="proj-grid project-rail">
-          {visibleProjects.map((project, index) => <ProjectCard key={project.n} project={project} index={index} onOpen={() => openProject(project)} />)}
+          {visibleProjects.map((project, index) => <ProjectCard key={project.n} project={project} index={index} onOpen={openProject} />)}
           {hiddenCount > 0 && <button className="projects-more-card" type="button" onClick={revealAllProjects}>
             <span>03 / {String(filteredProjects.length).padStart(2, '0')} shown</span>
             <strong>See all<br /><em>{hiddenCount} more projects</em></strong>
             <p>Open the complete project collection.</p>
             <i>Explore all <ArrowRight size={16} /></i>
           </button>}
-          {visibleProjects.length === 0 && <div className="projects-empty"><span>00 / MOBILE</span><strong>Mobile work is<br /><em>coming next.</em></strong><p>No mobile applications in this collection yet.</p></div>}
+          {visibleProjects.length === 0 && <div className="projects-empty"><strong>No public case studies in this category yet.</strong></div>}
         </div>
       </div>
     </section>
@@ -121,18 +133,21 @@ export default function ProjectsSection({ filter, setFilter }: ProjectsSectionPr
   </div>;
 }
 
-function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
+function ProjectCard({ project, index, onOpen }: { project: PortfolioProject; index: number; onOpen: (project: Project) => void }) {
   return <article className={`proj-card reveal-on-scroll delay-${index + 1}`}>
-    <div className={`project-art art-${project.type}`} aria-hidden="true"><img className="project-art-image" src={project.image} alt="" loading="lazy" /></div>
+    {project.confidential
+      ? <div className="project-art confidential-art" aria-hidden="true"><div className="sealed-document"><LockKeyhole size={23} strokeWidth={1.5} /><i /><i /></div></div>
+      : <div className={`project-art art-${project.type}`} aria-hidden="true"><img className="project-art-image" src={project.image} alt="" loading="lazy" /></div>}
     <div className="pc-body">
       <div className="pc-top"><span className="pc-num">{project.n}</span><span className="pc-tag">{project.tag}</span></div>
       <h3 className="pc-title">{project.title}</h3>
       <p className="pc-desc">{project.desc}</p>
-      <div className="pc-stack">{project.stack.map(tag => <span key={tag} className="pc-chip">{tag}</span>)}</div>
+      {!project.confidential && <div className="pc-stack">{project.stack.map(tag => <span key={tag} className="pc-chip">{tag}</span>)}</div>}
     </div>
-    <button className="project-case-open" type="button" onClick={onOpen} aria-label={`Explore project: ${project.title}`}>
+    {project.confidential ? <div className="confidential-status"><LockKeyhole size={15} aria-hidden="true" /> Private case study</div> :
+    <button className="project-case-open" type="button" onClick={() => onOpen(project)} aria-label={`Explore project: ${project.title}`}>
       <span className="project-case-label">Explore project</span>
       <span className="project-case-icon" aria-hidden="true"><FileText size={22} strokeWidth={1.5} /></span>
-    </button>
+    </button>}
   </article>;
 }

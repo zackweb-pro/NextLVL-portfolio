@@ -1152,6 +1152,37 @@
     transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
     opacity 0.35s;
 }
+.project-art.confidential-art {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 45% 30%, #35433e, #18211e 78%);
+}
+.sealed-document {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  width: 82px;
+  padding: 15px 12px;
+  color: #d9bf89;
+  background: #29352f;
+  border: 1px solid #bda57988;
+  border-radius: 3px;
+  box-shadow: -5px 5px 0 -1px #26312c, -5px 5px 0 #ad98734d, 0 8px 18px #10181377;
+  transform: rotate(-5deg);
+}
+.sealed-document svg { margin-bottom: 4px; }
+.sealed-document i { width: 90%; height: 4px; background: #bda57981; }
+.sealed-document i:last-child { width: 60%; }
+.confidential-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 58px;
+  padding-inline: 22px;
+  border-top: 1px solid var(--border);
+  color: var(--fg-muted);
+  font: 500 0.875rem/1.3 var(--font-ui);
+}
 .proj-card:hover .project-art-image {
   transform: scale(1.045);
   opacity: 1;
@@ -1776,6 +1807,7 @@
 .experience-detail-copy {
   max-width: 680px;
 }
+.experience-detail-copy:only-child { grid-column: 1 / -1; }
 .experience-location {
   display: block;
   margin-bottom: 15px;

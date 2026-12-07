@@ -23,6 +23,7 @@ export type ProjectSource = {
 };
 
 export type Project = {
+  confidential?: false;
   n: string;
   slug: string;
   title: string;
@@ -56,41 +57,15 @@ const link = (from: string, to: string, label: string, kind?: ArchitectureEdge['
 const repository = (repo: string, locator: string, title = 'Source repository'): ProjectSource => ({ title, locator, kind: 'Repository', href: `https://github.com/${repo}` });
 const report = (title: string, locator: string): ProjectSource => ({ title, locator, kind: 'Report' });
 
-export const PROJECTS: Project[] = [
+type ConfidentialProject = Pick<Project, 'n' | 'slug' | 'title' | 'categories' | 'tag' | 'desc'> & {
+  confidential: true;
+};
+export type PortfolioProject = Project | ConfidentialProject;
+
+export const PROJECTS: PortfolioProject[] = [
   {
-    n: '01', slug: 'inforisk', title: 'Inforisk / Financial Intelligence', categories: ['Web applications', 'Mobile applications'], tag: 'PFE · Web & mobile', type: 'atlas', image: '/assets/projects/inforisk.png', accent: '#567ce5',
-    stack: ['Flutter', 'Dart', 'Spring Boot', 'PostgreSQL'],
-    desc: 'A consumer credit-report platform connecting Flutter web and mobile interfaces to report access, subscriptions, sharing, and support workflows.',
-    headline: 'Financial information.\nA clearer way in.',
-    context: 'Final-year internship · INFORISK',
-    contribution: 'Flutter web and mobile interfaces, business journeys, and contributions to the Spring Boot backend, persistence, integrations, and functional validation. The consumer platform integrates the organization’s existing shared services.',
-    challenge: 'A credit report is sensitive information. Presenting it clearly is only part of the job: access also depends on the person or company profile, ownership, consent, subscription entitlements, and quotas.',
-    delivery: 'A consumer platform that brings report consultation, controlled sharing, subscriptions, alerts, disputes, and support into connected web and mobile journeys.',
-    capabilities: [
-      { title: 'One product, two surfaces', text: 'Flutter interfaces adapted for web and mobile, with shared models, providers, reusable widgets, and API services.' },
-      { title: 'Access with business rules', text: 'Local token-backed sessions combined with ownership checks, PP/PM profiles, subscription rights, quotas, and report-sharing authorization.' },
-      { title: 'Reports beyond a PDF', text: 'Structured JSON report views and downloadable PDFs supplied through the organization’s existing report services.' },
-    ],
-    decisions: [
-      { title: 'Separate the product from shared infrastructure', text: 'The consumer backend brings existing report, support, and alert services into a single product experience. This keeps the consumer journeys separate from the organization’s upstream ingestion, scoring, and PDF generation systems.' },
-      { title: 'Model access at the resource level', text: 'Authorization combines session validity with ownership, consent, subscription rights, and quotas. Access is evaluated against the requested resource and the user’s business context.' },
-      { title: 'Make delivery boundaries visible', text: 'The implemented payment journey is a simulation. External CMI payments and ADD/IAM federation are identified as future integrations.' },
-    ],
-    scopeNote: 'Implemented consumer-platform scope from the PFE report. CMI payment integration and ADD/IAM federation are future work; no claim of ownership over shared ingestion, scoring, or PDF services.',
-    architecture: {
-      title: 'The product boundary matters.', caption: 'Consumer-platform integration view, redrawn from the PFE report, §§4.2–4.3 and §4.7. External nodes belong to shared organizational systems.', lanes: ['Experience', 'Consumer platform', 'Persistence & integrations', 'Shared services'],
-      nodes: [
-        component('web', 0, 0, 'Web experience', 'Flutter · Dart', 'Responsive consumer interfaces built with Flutter for the web.', 'client'),
-        component('mobile', 0, 2, 'Mobile experience', 'Flutter · Dart', 'The mobile interface uses the same frontend technology and dedicated API services.', 'client'),
-        component('api', 1, 1, 'Consumer backend', 'Spring Boot · REST', 'Controllers, business services, repositories, and integration components handle sessions, subscriptions, access, and sharing.'),
-        component('db', 2, 0, 'Application data', 'PostgreSQL', 'Stores consumer-platform data including accounts, sessions, subscriptions, and access-related records.', 'data'),
-        component('files', 2, 2, 'File storage', 'Local filesystem', 'Stores application files on the local filesystem.', 'data'),
-        component('report', 3, 0, 'Credit-report service', 'Shared · JSON / PDF', 'An external report service provides structured reports and coordinates the PDF and scoring chain.', 'external'),
-        component('support', 3, 1, 'Support backend', 'Shared service', 'Consumer support workflows integrate the organization’s existing support backend.', 'external'),
-        component('alerts', 3, 2, 'Infomarket & alerts', 'Shared services', 'External data and event-detection services support report information and subscription-linked alerts.', 'external'),
-      ], edges: [link('web', 'api', 'REST'), link('mobile', 'api', 'REST'), link('api', 'db', 'Persistence'), link('api', 'files', 'Files'), link('api', 'report', 'Reports', 'external'), link('api', 'support', 'Support', 'external'), link('api', 'alerts', 'Integration', 'external')],
-    },
-    sources: [report('MY_PFE_REPORT_ZAKARIA_OUMGHAR.pdf', '§1.4.3, pp. 9–10: contribution; §§4.2–4.3, pp. 36–38: architecture; §§4.7–4.8, pp. 45–46: integrations and boundaries')],
+    n: '01', slug: 'inforisk', title: 'Inforisk', confidential: true,
+    categories: [], tag: 'Confidential', desc: 'Ongoing work at Inforisk.',
   },
   {
     n: '02', slug: 'ourbusway', title: 'OurBusWay', categories: ['Web applications'], tag: 'Team project · Microservices', type: 'nova', image: '/assets/projects/ourbusway.png', accent: '#80bba5',

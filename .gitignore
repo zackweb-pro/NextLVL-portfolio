@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local originals of the confidential internship materials
+/projects_details/MY_PFE_REPORT_ZAKARIA_OUMGHAR.pdf
+/public/assets/projects/inforisk*.png

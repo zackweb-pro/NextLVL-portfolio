@@ -19,6 +19,7 @@ export default function HomeSection({ heroRef }: HomeSectionProps) {
       <nav className="hero-top-nav" aria-label="Primary navigation">
         <a className="is-active" href="#home" aria-current="page">Home</a>
         <a href="#projects">Projects</a>
+        <a href="#engineering">Engineering</a>
         <a href="#experience">Experience</a>
         <a href="#education">Education</a>
         <a href="#certifications">Certifications</a>

@@ -29,7 +29,7 @@ export function Terminal() {
 
 export function HamburgerMenu() {
   const [open, setOpen] = useState(false);
-  const links = [{ label: 'Home', href: '#home' }, { label: 'Projects', href: '#projects' }, { label: 'Experience', href: '#experience' }, { label: 'Education', href: '#education' }, { label: 'Certifications', href: '#certifications' }, { label: 'Contact', href: '#contact' }];
+  const links = [{ label: 'Home', href: '#home' }, { label: 'Projects', href: '#projects' }, { label: 'Engineering', href: '#engineering' }, { label: 'Experience', href: '#experience' }, { label: 'Education', href: '#education' }, { label: 'Certifications', href: '#certifications' }, { label: 'Contact', href: '#contact' }];
   const navigateTo = (href: string) => (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     setOpen(false);

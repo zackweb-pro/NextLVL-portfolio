@@ -48,11 +48,14 @@ try {
   await command('Page.enable');
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 960, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: `${origin}/?case-qa=${Date.now()}#project/inforisk` });
-  await until("document.querySelector('.project-details-dialog[open]')", 'deep-linked case study');
+  await until("location.hash === '#projects' && document.querySelector('.confidential-status')", 'confidential link returns to the project list');
+  assert(await evaluate("!document.querySelector('dialog[open], .confidential-art img, .iceberg-model a, .iceberg-model button')"), 'private case has no viewer and iceberg skills are static');
+  await evaluate("window.location.hash = '#project/ourbusway'");
+  await until("document.querySelector('.project-details-dialog[open]')", 'public case study opens');
   await until("document.querySelector('.case-product-frame img')?.complete && document.querySelector('.case-product-frame img')?.naturalWidth > 0", 'product screenshot');
   await screenshot('nextlvl-case-desktop.png');
-  const projects = await evaluate("import('/src/data/projectCaseStudies.ts').then(module => module.PROJECTS.map(p => ({slug:p.slug,nodes:p.architecture.nodes.length,edges:p.architecture.edges.length})))");
-  assert.equal(projects.length, 11);
+  const projects = await evaluate("import('/src/data/projectCaseStudies.ts').then(module => module.PROJECTS.filter(p => !p.confidential).map(p => ({slug:p.slug,nodes:p.architecture.nodes.length,edges:p.architecture.edges.length})))");
+  assert.equal(projects.length, 10);
   for (const project of projects) {
     await evaluate(`window.location.hash = '#project/${project.slug}'`);
     await until(`document.querySelector('dialog')?.dataset.project === '${project.slug}' && document.querySelectorAll('.architecture-node').length === ${project.nodes}`, project.slug);
@@ -65,7 +68,7 @@ try {
     await delay(30);
     assert(await evaluate("document.querySelector('.architecture-node.is-selected .architecture-node-title').textContent === document.querySelector('.architecture-inspector h4').textContent"), `${project.slug}: selection updates the inspector`);
   }
-  console.log('PASS: 11 deep links, images, diagrams, inspector interactions, and no public research metadata');
+  console.log('PASS: confidential entry and ten public case studies');
 
   await evaluate("window.location.hash = '#project/pipelinex'");
   await until("document.title.startsWith('PipelineX')", 'PipelineX page');
@@ -117,7 +120,7 @@ try {
   await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await until("!document.querySelector('.project-details-dialog[open]')", 'Escape closes case study');
   await click('.projects-more-card');
-  await until("document.querySelectorAll('.project-case-open').length === 11", 'see all reveals all projects');
+  await until("document.querySelectorAll('.proj-card').length === 11 && document.querySelectorAll('.project-case-open').length === 10", 'see all reveals one private entry and ten public case studies');
   await click('.proj-card:nth-child(9) .project-case-open');
   await until("document.title.startsWith('FormSaver') && document.querySelector('dialog[open]')", 'card opens detail');
   await evaluate("document.querySelector('.case-footer > div > button').click()");

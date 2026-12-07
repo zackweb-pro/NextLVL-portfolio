@@ -1,10 +1,9 @@
 :root {
-  scrollbar-width: thin;
-  scrollbar-gutter: stable;
+  scrollbar-width: none;
 }
 
-:root[data-theme="dark"] {
-  scrollbar-color: #6e5943 var(--bg);
+:root::-webkit-scrollbar {
+  display: none;
 }
 
 ::view-transition { pointer-events: none; }

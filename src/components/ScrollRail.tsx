@@ -3,6 +3,7 @@ import { useEffect, useRef, type MouseEvent } from 'react';
 const SECTIONS = [
   { id: 'home', label: 'ZACKWEB' },
   { id: 'projects', label: 'PROJECTS' },
+  { id: 'engineering', label: 'ENGINEERING' },
   { id: 'experience', label: 'EXPERIENCE' },
   { id: 'education', label: 'EDUCATION' },
   { id: 'certifications', label: 'CERTIFICATIONS' },
