@@ -91,9 +91,6 @@
 [data-theme="dark"] .proj-card { background: var(--panel); }
 [data-theme="dark"] :is(.project-art, .project-art-image) { background: var(--panel-raised); }
 [data-theme="dark"] .project-art-image { opacity: 1; filter: none; }
-[data-theme="dark"] :is(.experience-item.is-latest .experience-main strong, .experience-latest-badge) {
-  color: var(--gold);
-}
 
 /* Project case studies */
 [data-theme="dark"] .project-details-dialog {
