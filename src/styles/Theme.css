@@ -87,11 +87,6 @@
 [data-theme="dark"] .dock-tooltip { background: var(--panel-raised); color: var(--fg); }
 [data-theme="dark"] .dock-tooltip::after { border-top-color: var(--panel-raised); }
 
-/* Portfolio sections and startup */
-[data-theme="dark"] .proj-card { background: var(--panel); }
-[data-theme="dark"] :is(.project-art, .project-art-image) { background: var(--panel-raised); }
-[data-theme="dark"] .project-art-image { opacity: 1; filter: none; }
-
 /* Project case studies */
 [data-theme="dark"] .project-details-dialog {
   --case-bg: var(--bg);

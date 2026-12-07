@@ -21,12 +21,42 @@ export default function CertificationsSection() {
   const [selected, setSelected] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const lockedScrollY = useRef<number | null>(null);
   const credential = selected === null ? null : certifications[selected];
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (selected !== null && dialog && !dialog.open) dialog.showModal();
+    if (selected !== null) {
+      if (lockedScrollY.current === null) {
+        lockedScrollY.current = window.scrollY;
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${lockedScrollY.current}px`;
+        document.body.style.width = '100%';
+      }
+      if (dialog && !dialog.open) dialog.showModal();
+      return;
+    }
+
+    const scrollY = lockedScrollY.current;
+    lockedScrollY.current = null;
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    if (scrollY !== null) window.scrollTo({ top: scrollY, behavior: 'instant' });
   }, [selected]);
+
+  useEffect(() => () => {
+    if (lockedScrollY.current === null) return;
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    window.scrollTo(0, lockedScrollY.current);
+  }, []);
+
+  function openCertificate(index: number, trigger: HTMLButtonElement) {
+    triggerRef.current = trigger;
+    setSelected(index);
+  }
 
   function stepCertificate(direction: number) {
     setSelected(index => index === null ? null : (index + direction + certifications.length) % certifications.length);
@@ -49,10 +79,7 @@ export default function CertificationsSection() {
                   type="button"
                   className="credential-mount"
                   aria-haspopup="dialog"
-                  onClick={event => {
-                    triggerRef.current = event.currentTarget;
-                    setSelected(index);
-                  }}
+                  onClick={event => openCertificate(index, event.currentTarget)}
                 >
                   <span className="credential-preview">
                     <img
@@ -87,7 +114,7 @@ export default function CertificationsSection() {
         }}
         onClose={() => {
           setSelected(null);
-          triggerRef.current?.focus({ preventScroll: true });
+          requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
         }}
         onKeyDown={event => {
           if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;

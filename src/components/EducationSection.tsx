@@ -58,10 +58,20 @@ export default function EducationSection() {
           <li key={school.id} className="education-tier">
             <figure className={`education-campus education-campus--${school.id}`}>
               <img
+                className="education-campus-art education-campus-art--light"
                 src={`/assets/education-${school.id}.webp`}
                 alt={school.imageAlt}
                 width="1800"
                 height="600"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                className="education-campus-art education-campus-art--dark"
+                src={`/assets/education-${school.id}-dark.png`}
+                alt=""
+                width="2172"
+                height="724"
                 loading="lazy"
                 decoding="async"
               />

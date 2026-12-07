@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import HomeSection from './HomeSection';
 import ProjectsSection from './ProjectsSection';
 import EngineeringIceberg from './EngineeringIceberg';
@@ -10,11 +10,11 @@ import { HamburgerMenu } from './PortfolioChrome';
 import ScrollRail from './ScrollRail';
 import ThemeLamp from './ThemeLamp';
 import '../styles/HeroSection.css';
+import '../styles/ProjectsSection.css';
 import '../styles/ScrollRail.css';
 
 export default function HeroSection({ theme, toggleTheme }: { theme: string; toggleTheme: () => void }) {
   const heroRef = useRef<HTMLElement | null>(null);
-  const [projectFilter, setProjectFilter] = useState('All work');
 
   useEffect(() => {
     const revealItems = document.querySelectorAll('.reveal-on-scroll');
@@ -22,7 +22,7 @@ export default function HeroSection({ theme, toggleTheme }: { theme: string; tog
     const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }), { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
     revealItems.forEach(item => observer.observe(item));
     return () => observer.disconnect();
-  }, [projectFilter]);
+  }, []);
 
   return <div className="page-wrap">
     <a className="persistent-logo" href="#home" aria-label="ZACKWEB — go to home">
@@ -45,7 +45,7 @@ export default function HeroSection({ theme, toggleTheme }: { theme: string; tog
     <HamburgerMenu />
     <ScrollRail />
     <HomeSection heroRef={heroRef} />
-    <ProjectsSection filter={projectFilter} setFilter={setProjectFilter} />
+    <ProjectsSection />
     <EngineeringIceberg />
     <ExperienceSection />
     <EducationSection />

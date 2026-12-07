@@ -92,7 +92,7 @@
   pointer-events: none;
 }
 
-.education-campus img {
+.education-campus-art {
   position: relative;
   width: calc(100% - var(--tier-inset));
   height: auto;
@@ -100,10 +100,13 @@
   mix-blend-mode: multiply;
 }
 
-.education-campus--ensias img { width: 100%; }
+.education-campus--ensias .education-campus-art { width: 100%; }
+.education-campus-art--dark { display: none; }
 
-[data-theme="dark"] .education-campus img {
-  filter: brightness(0.76) saturate(0.8) drop-shadow(0 8px 14px #0e0b08a0);
+[data-theme="dark"] .education-campus-art--light { display: none; }
+[data-theme="dark"] .education-campus-art--dark {
+  display: block;
+  filter: brightness(0.82) saturate(0.78) drop-shadow(0 8px 14px #0e0b08a0);
   mix-blend-mode: normal;
 }
 

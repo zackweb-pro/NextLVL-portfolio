@@ -32,6 +32,7 @@ export type Project = {
   type: string;
   image: string;
   stack: string[];
+  cardStack?: string[];
   desc: string;
   headline: string;
   accent: string;
@@ -70,6 +71,7 @@ export const PROJECTS: PortfolioProject[] = [
   {
     n: '02', slug: 'ourbusway', title: 'OurBusWay', categories: ['Web applications'], tag: 'Team project · Microservices', type: 'nova', image: '/assets/projects/ourbusway.png', accent: '#80bba5',
     stack: ['Spring Boot', 'Spring Cloud', 'React', 'PostgreSQL', 'RabbitMQ', 'Consul', 'Docker'],
+    cardStack: ['Spring Boot', 'Spring Cloud', 'React', 'PostgreSQL', 'RabbitMQ'],
     desc: 'Urban transport workflows across eight business services: ticketing, subscriptions, routes, location, payments, incidents, notifications, and users.',
     headline: 'A city in motion.\nA system behind it.', context: 'ENSIAS · SOA / Microservices project',
     contribution: 'Engineering contributor to this four-person ENSIAS project, alongside Meryem Elfadili, Hiba El Ouerkhaoui, and Abderrahmane Essahih. The platform and architecture presented here are a shared team deliverable.',
@@ -104,6 +106,7 @@ export const PROJECTS: PortfolioProject[] = [
   {
     n: '03', slug: 'pipelinex', title: 'PipelineX', categories: ['Web applications'], tag: 'Team project · DevSecOps', type: 'atlas', image: '/assets/projects/PFA_3A.png', accent: '#aca0fa',
     stack: ['FastAPI', 'Angular', 'Celery', 'Redis', 'Docker', 'Semgrep', 'Trivy', 'OWASP ZAP'],
+    cardStack: ['FastAPI', 'Angular', 'Celery', 'Redis', 'Trivy', 'OWASP ZAP'],
     desc: 'A DevSecOps pipeline engine that admits untrusted projects, queues execution, runs isolated jobs, and consolidates build, test, and security reports.',
     headline: 'Untrusted code.\nControlled execution.', context: 'ENSIAS · SecureDevOps end-of-year team project',
     contribution: 'Engineering contributor to SecureDevOps, alongside Meryem Elfadili, Hiba El Ouerkhaoui, and Abderrahmane Essahih. The engine, orchestration, and execution model presented here are the team’s shared work.',
