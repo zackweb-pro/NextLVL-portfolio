@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import '../styles/ThemeLamp.css';
 
 const WIDTH = 200;
@@ -14,6 +14,17 @@ type Point = { x: number; y: number };
 type Joint = Point & { previousX: number; previousY: number };
 type Drag = { id: number; start: Point; grip: Point; moved: boolean; armed: boolean };
 type Cord = { wake: () => void; paint: (dark?: boolean) => void };
+type RepairPhase = 'idle' | 'broken' | 'arriving' | 'working' | 'checking' | 'staring' | 'leaving';
+
+// Allow a beat after the fitting seats before the electrician turns to the visitor.
+const repairCues = {
+  broken:   { next: 'arriving', ms: 480, reduced: 150 },
+  arriving: { next: 'working',  ms: 760, reduced: 160 },
+  working:  { next: 'checking', ms: 1580, reduced: 480 },
+  checking: { next: 'staring',  ms: 420, reduced: 180 },
+  staring:  { next: 'leaving',  ms: 1720, reduced: 1100 },
+  leaving:  { next: 'idle',     ms: 690, reduced: 160 },
+} as const;
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
@@ -75,6 +86,44 @@ export default function ThemeLamp({ dark, onToggle }: { dark: boolean; onToggle:
   const dragRef = useRef<Drag | null>(null);
   const targetRef = useRef<Point | null>(null);
   const gripRef = useRef<Point>({ x: ANCHOR.x, y: ANCHOR.y + REST_LENGTH });
+  const [phase, setPhase] = useState<RepairPhase>('idle');
+  const artwork = useRef<Promise<void> | null>(null);
+  const loose = phase === 'broken' || phase === 'arriving' || phase === 'working';
+  const repairing = phase !== 'idle';
+
+  function loadElectrician() {
+    if (!artwork.current) {
+      const sprite = new Image();
+      sprite.src = '/assets/lamp-electrician.webp';
+      artwork.current = sprite.decode().catch(error => {
+        artwork.current = null;
+        throw error;
+      });
+    }
+    return artwork.current;
+  }
+
+  useEffect(() => {
+    if (phase === 'idle') return;
+    let active = true;
+    const cue = repairCues[phase];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(async () => {
+      if (phase === 'broken') {
+        try {
+          await loadElectrician();
+        } catch {
+          if (active) setPhase('idle');
+          return;
+        }
+      }
+      if (active) setPhase(cue.next);
+    }, reduced ? cue.reduced : cue.ms);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [phase]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -178,7 +227,7 @@ export default function ThemeLamp({ dark, onToggle }: { dark: boolean; onToggle:
   useEffect(() => { cordRef.current?.paint(dark); }, [dark]);
 
   function startPull(event: PointerEvent<HTMLButtonElement>) {
-    if (!event.isPrimary || event.button !== 0 || dragRef.current) return;
+    if (repairing || !event.isPrimary || event.button !== 0 || dragRef.current) return;
     dragRef.current = {
       id: event.pointerId,
       start: { x: event.clientX, y: event.clientY },
@@ -218,9 +267,22 @@ export default function ThemeLamp({ dark, onToggle }: { dark: boolean; onToggle:
   }
 
   return (
-    <div className="theme-lamp">
+    <div className="theme-lamp" data-repair={phase} data-loose={loose || undefined}>
       <div className="theme-lamp-anchor" ref={fixtureRef}>
-        <span className="theme-lamp-cap" aria-hidden="true" />
+        {repairing && <span className="theme-lamp-wire" aria-hidden="true" />}
+        <button
+          type="button"
+          className="theme-lamp-fixture"
+          aria-label="Tap the brass lamp fitting"
+          aria-disabled={repairing}
+          onPointerEnter={() => { void loadElectrician().catch(() => {}); }}
+          onFocus={() => { void loadElectrician().catch(() => {}); }}
+          onClick={() => {
+            if (!repairing && !dragRef.current) setPhase('broken');
+          }}
+        />
+        <div className="theme-lamp-pendant">
+          <span className="theme-lamp-cap" aria-hidden="true" />
         <canvas className="theme-lamp-cord" ref={canvasRef} aria-hidden="true" />
         <button
           className="theme-lamp-handle"
@@ -228,18 +290,30 @@ export default function ThemeLamp({ dark, onToggle }: { dark: boolean; onToggle:
           aria-label="Dark mode"
           aria-description="Pull down and release to switch theme. You can also tap or press the button."
           aria-pressed={dark}
+          aria-disabled={repairing}
           ref={handleRef}
           onPointerDown={startPull}
           onPointerMove={movePull}
           onPointerUp={event => endPull(event, false)}
           onPointerCancel={event => endPull(event, true)}
           onLostPointerCapture={event => endPull(event, true)}
-          onClick={event => { if (event.detail === 0) onToggle(); }}
+          onClick={event => { if (!repairing && event.detail === 0) onToggle(); }}
         >
           <span className="theme-lamp-grip" aria-hidden="true" />
         </button>
         <span className="theme-lamp-hint" ref={hintRef} aria-hidden="true">
           <span>Pull to switch</span><span>Release to switch</span>
+        </span>
+        </div>
+        {repairing && phase !== 'broken' && (
+          <div className="lamp-electrician" aria-hidden="true">
+            <span className="lamp-electrician-shelf" />
+            <span className="lamp-electrician-figure" />
+          </div>
+        )}
+        <span className="lamp-repair-status" role="status">
+          {loose && 'The lamp fitting came loose. Zakaria, the orange tabby electrician, is on the job.'}
+          {repairing && !loose && 'Lamp repaired. Zakaria gives you a long look.'}
         </span>
       </div>
     </div>

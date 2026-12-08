@@ -17,6 +17,62 @@
   left: clamp(74px, 6.8vw, 104px);
 }
 
+.theme-lamp[data-repair]:not([data-repair="idle"]) { height: 235px; }
+
+.theme-lamp-fixture {
+  position: absolute;
+  z-index: 3;
+  inset: 0 auto auto -22px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-lamp-fixture:focus-visible { outline: 2px solid var(--brand-outline); outline-offset: -2px; border-radius: 5px; }
+.theme-lamp-fixture[aria-disabled="true"], .theme-lamp-handle[aria-disabled="true"] { cursor: default; }
+.theme-lamp-pendant {
+  position: absolute;
+  transform-origin: 0 0;
+  transition: transform 380ms cubic-bezier(.24,.85,.28,1.15);
+}
+.theme-lamp[data-loose] .theme-lamp-pendant {
+  transform: translate(9px, 24px) rotate(-13deg);
+  animation: lamp-slip 460ms both;
+}
+@keyframes lamp-slip {
+  0% { transform: none; }
+  34% { transform: translate(10px, 28px) rotate(-22deg); }
+  63% { transform: translate(8px, 21px) rotate(-8deg); }
+  100% { transform: translate(9px, 24px) rotate(-13deg); }
+}
+
+.theme-lamp-wire {
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  width: 12px;
+  height: 34px;
+  border-left: 2px solid #99623a;
+  border-radius: 45%;
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  transition: transform 320ms ease-out;
+}
+.theme-lamp-wire::before {
+  content: "";
+  position: absolute;
+  inset: 0 1px 1px -4px;
+  border-right: 2px solid #776e59;
+  border-radius: 50%;
+  transform: rotate(-14deg);
+}
+.theme-lamp[data-loose] .theme-lamp-wire { transform: scaleY(1); }
+
 .theme-lamp-cap {
   position: absolute;
   z-index: 1;
@@ -43,6 +99,12 @@
   border-radius: 0 0 50% 50%;
   background: var(--lamp-light);
   transform: translateX(-50%);
+  transition: background-color 180ms, box-shadow 180ms;
+}
+.theme-lamp[data-loose] .theme-lamp-cap::after { background: #584432; box-shadow: none; }
+.theme-lamp[data-repair="checking"] .theme-lamp-cap::after {
+  background: #fff4d3;
+  box-shadow: 0 3px 12px 4px #ffc65e88;
 }
 
 .theme-lamp-cord {
@@ -129,6 +191,7 @@
   border-color: var(--gold);
   box-shadow: 0 0 14px #e6b97888, inset 0 1px 0 #fff8;
 }
+.theme-lamp:not([data-repair="idle"]) .theme-lamp-hint { visibility: hidden; }
 
 [data-theme="dark"] .theme-lamp-anchor {
   --lamp-brass: #b48351;
@@ -144,4 +207,93 @@
 
 @media (hover: hover) {
   .theme-lamp-anchor:not([data-pull]) .theme-lamp-handle:hover + .theme-lamp-hint { visibility: visible; }
+  .theme-lamp[data-repair="idle"] .theme-lamp-fixture:hover + .theme-lamp-pendant .theme-lamp-cap::after {
+    background: #ffe8ad;
+    box-shadow: 0 2px 8px #e9b56a99;
+  }
+}
+
+.lamp-electrician {
+  /* Register the screwdriver tip in the first atlas cell with the loose socket. */
+  --figure-height: clamp(134px, 13vw, 174px);
+  position: absolute;
+  z-index: 2;
+  top: 26px;
+  left: calc(7px - var(--figure-height) * .675);
+  height: var(--figure-height);
+  aspect-ratio: 3 / 4;
+  pointer-events: none;
+}
+.lamp-electrician-figure,
+.lamp-electrician-figure::before,
+.lamp-electrician-figure::after {
+  position: absolute;
+  inset: 0;
+}
+.lamp-electrician-figure { transform-origin: 48% 97%; }
+.lamp-electrician-figure::before, .lamp-electrician-figure::after {
+  content: "";
+  background: url('/assets/lamp-electrician.webp') left center / 200% 100% no-repeat;
+  transition: opacity 120ms ease;
+}
+.lamp-electrician-figure::after { background-position: right center; opacity: 0; }
+.theme-lamp:is([data-repair="staring"], [data-repair="leaving"]) .lamp-electrician-figure::before { opacity: 0; }
+.theme-lamp:is([data-repair="staring"], [data-repair="leaving"]) .lamp-electrician-figure::after { opacity: 1; }
+
+.lamp-electrician-shelf {
+  position: absolute;
+  left: -110px;
+  right: 15%;
+  top: 98%;
+  height: 6px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(#c8a471, #98683e 38%, #4b3020 42%, #966c47 77%, #5a3c28);
+  box-shadow: 0 2px 3px #32201436;
+}
+.lamp-electrician-shelf::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 100%;
+  width: 29px;
+  height: 8px;
+  background: linear-gradient(145deg, #a67d49, #573c27);
+  clip-path: polygon(0 0, 100% 0, 16% 100%, 0 100%);
+}
+.theme-lamp[data-repair="arriving"] .lamp-electrician { animation: electrician-arrive 760ms both; }
+.theme-lamp[data-repair="working"] .lamp-electrician-figure { animation: electrician-tighten 760ms ease-in-out 2; }
+.theme-lamp[data-repair="leaving"] .lamp-electrician { animation: electrician-retreat 690ms both; }
+@keyframes electrician-arrive {
+  0% { transform: translateX(-170px); animation-timing-function: cubic-bezier(.17,.7,.28,1); }
+  78% { transform: translateX(2px); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes electrician-tighten {
+  0%, 100% { transform: none; }
+  30% { transform: skewX(-1.2deg) scaleY(.985); }
+  62% { transform: skewX(.7deg) scaleY(1.007); }
+  78% { transform: skewX(.48deg) scaleY(1.005); }
+}
+@keyframes electrician-retreat {
+  0% { transform: none; }
+  19% { transform: translateX(2px); animation-timing-function: cubic-bezier(.56,.02,.75,.72); }
+  100% { transform: translateX(-170px); }
+}
+.lamp-repair-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-lamp[data-repair] :is(.theme-lamp-pendant, .theme-lamp-wire, .lamp-electrician, .lamp-electrician-figure) {
+    animation: none;
+    transition: none;
+  }
+  .lamp-electrician-figure::before, .lamp-electrician-figure::after { transition: none; }
+  .theme-lamp[data-repair="arriving"] .lamp-electrician { animation: electrician-fade 150ms ease-out both; }
+  .theme-lamp[data-repair="leaving"] .lamp-electrician { animation: electrician-fade 150ms ease-in reverse both; }
+  @keyframes electrician-fade { from { opacity: 0; } to { opacity: 1; } }
 }
