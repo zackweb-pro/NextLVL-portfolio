@@ -63,32 +63,12 @@
   position: relative;
   isolation: isolate;
   aspect-ratio: 1659 / 948;
-  background: var(--cabinet-art) center / 100% 100% no-repeat;
-}
-
-/* Both cabinet illustrations share the ink bottle silhouette. */
-.credential-cabinet::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  background: var(--cabinet-art) center / 100% 100% no-repeat;
-  clip-path: polygon(
-    16.73% 82.07%, 17.38% 82.07%, 17.38% 82.42%, 18.1% 82.51%,
-    18.77% 83.3%, 18.82% 84%, 18.45% 84.52%, 18.5% 86.76%,
-    19.18% 87.32%, 19.77% 87.94%, 19.95% 88.46%, 19.95% 94.59%,
-    19.8% 95.07%, 19.43% 95.29%, 15.45% 95.46%, 14.3% 95.02%,
-    13.93% 94.59%, 13.93% 88.64%, 14.13% 87.98%, 14.9% 87.32%,
-    15.53% 86.76%, 15.57% 84.61%, 15.28% 84.35%, 15.2% 83.61%,
-    15.43% 82.99%, 15.9% 82.56%, 16.68% 82.42%
-  );
-  pointer-events: none;
+  background: var(--cabinet-art) center / contain no-repeat;
 }
 
 .credential-shelves {
   position: absolute;
-  z-index: 1;
-  inset: 31.8% 16.2% 12.8% 17.3%;
+  inset: 31.8% 18.8% 12.8% 20.7%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(0, 1fr));
@@ -202,6 +182,11 @@
 }
 .credentials-more:hover { text-decoration: underline; text-underline-offset: 4px; }
 
+html:has(.credential-viewer[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 .credential-viewer {
   width: min(940px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
@@ -285,10 +270,6 @@
   .credential-display { margin-inline: -38px; }
 }
 
-@media (min-width: 821px) {
-  .credential-shelves > li:nth-child(7) .credential-caption { padding-left: 2.8cqw; }
-}
-
 @media (max-width: 1023px), (hover: none) and (pointer: coarse) {
   .page-wrap .section.certifications-section { padding-block-start: 112px; }
 }
@@ -315,12 +296,6 @@
     height: 17.5cqw;
     background: var(--cabinet-art) center top / 100% auto no-repeat;
     pointer-events: none;
-  }
-
-  .credential-cabinet::after {
-    inset: auto auto -14px clamp(-36px, -5cqw, -18px);
-    width: clamp(340px, 100cqw, 560px);
-    aspect-ratio: 1659 / 948;
   }
 
   .credential-shelves {

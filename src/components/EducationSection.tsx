@@ -69,7 +69,7 @@ export default function EducationSection() {
               <img
                 className="education-campus-art education-campus-art--dark"
                 src={`/assets/education-${school.id}-dark.png`}
-                alt=""
+                alt={school.imageAlt}
                 width="2172"
                 height="724"
                 loading="lazy"

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from 'lucide-react';
 import StickySection from './StickySection';
 import '../styles/CertificationsSection.css';
@@ -21,41 +21,29 @@ export default function CertificationsSection() {
   const [selected, setSelected] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const lockedScrollY = useRef<number | null>(null);
+  const openerScroll = useRef<{ left: number; top: number } | null>(null);
   const credential = selected === null ? null : certifications[selected];
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (selected !== null) {
-      if (lockedScrollY.current === null) {
-        lockedScrollY.current = window.scrollY;
-        document.body.style.position = 'fixed';
-        document.body.style.top = `-${lockedScrollY.current}px`;
-        document.body.style.width = '100%';
-      }
-      if (dialog && !dialog.open) dialog.showModal();
-      return;
-    }
-
-    const scrollY = lockedScrollY.current;
-    lockedScrollY.current = null;
-    document.body.style.position = '';
-    document.body.style.top = '';
-    document.body.style.width = '';
-    if (scrollY !== null) window.scrollTo({ top: scrollY, behavior: 'instant' });
+    if (selected !== null && dialog && !dialog.open) dialog.showModal();
   }, [selected]);
-
-  useEffect(() => () => {
-    if (lockedScrollY.current === null) return;
-    document.body.style.position = '';
-    document.body.style.top = '';
-    document.body.style.width = '';
-    window.scrollTo(0, lockedScrollY.current);
-  }, []);
 
   function openCertificate(index: number, trigger: HTMLButtonElement) {
     triggerRef.current = trigger;
+    openerScroll.current = { left: window.scrollX, top: window.scrollY };
+    trigger.focus({ preventScroll: true });
     setSelected(index);
+  }
+
+  function restoreCertificatePosition() {
+    const position = openerScroll.current;
+    const trigger = triggerRef.current;
+    openerScroll.current = null;
+    triggerRef.current = null;
+    setSelected(null);
+    trigger?.focus({ preventScroll: true });
+    if (position) window.scrollTo({ ...position, behavior: 'instant' });
   }
 
   function stepCertificate(direction: number) {
@@ -112,10 +100,7 @@ export default function CertificationsSection() {
         onClick={event => {
           if (event.currentTarget === event.target) event.currentTarget.close();
         }}
-        onClose={() => {
-          setSelected(null);
-          requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
-        }}
+        onClose={restoreCertificatePosition}
         onKeyDown={event => {
           if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
           event.preventDefault();
@@ -129,7 +114,7 @@ export default function CertificationsSection() {
                 <p>{credential.issuer}</p>
                 <h3 id="credential-viewer-title">{credential.title}</h3>
               </div>
-              <button type="button" autoFocus aria-label="Close certificate" onClick={() => dialogRef.current?.close()}>
+              <button type="button" aria-label="Close certificate" onClick={() => dialogRef.current?.close()}>
                 <X size={22} aria-hidden="true" />
               </button>
             </header>
