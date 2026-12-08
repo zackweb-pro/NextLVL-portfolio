@@ -105,11 +105,8 @@ export default function ProjectsSection() {
     <div className="projects-scroll-shell" id="projects">
       <section className="projects-section" aria-labelledby="projects-title">
         <header className="projects-head">
-          <div>
-            <p className="gallery-credit">Zackweb <span>/</span> Selected work</p>
-            <h2 id="projects-title">Project <em>gallery.</em></h2>
-          </div>
-          <p className="gallery-years">2024 — 26</p>
+          <span className="sec-tag">/ Selected work · 2024–26</span>
+          <h2 className="sec-title" id="projects-title">Project <em>gallery.</em></h2>
         </header>
 
         <div className="projects-toolbar">

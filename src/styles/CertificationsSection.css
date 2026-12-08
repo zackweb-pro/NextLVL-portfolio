@@ -85,28 +85,17 @@
   width: 100%;
   height: 100%;
   min-width: 0;
-  padding: clamp(3px, 0.48cqw, 6px);
-  border: 1px solid #bc945d;
-  border-radius: 4px;
-  background: linear-gradient(155deg, #fbf3e4, #ecdbba);
-  box-shadow: 0 2px 0 #795235, 2px 4px 3px #1b0b0899, 3px 7px 10px #1b0b0866,
-    inset 0 1px 0 #fff6df, inset 0 -2px 0 #c79b5766;
+  gap: 3px;
+  padding: 2px;
+  border: clamp(4px, .55cqw, 7px) ridge #946039;
+  border-radius: 1px;
+  background:
+    repeating-linear-gradient(2deg, transparent 0 2px, #2d140a50 3px, transparent 4px 7px),
+    linear-gradient(120deg, #9a6033, #512d19 50%, #80502a);
+  box-shadow: 1px 2px 0 #3b2013, 2px 5px 7px #1b0b0899, inset 0 0 0 1px #382015;
   color: #251b12;
   text-align: left;
   transition: transform 220ms ease, box-shadow 220ms ease;
-}
-
-.credential-mount::after {
-  content: "";
-  position: absolute;
-  top: -4px;
-  left: calc(50% - 6px);
-  width: 12px;
-  height: 6px;
-  border: 1px solid #79522f;
-  border-radius: 3px;
-  background: linear-gradient(#e7cc90, #ad7338 78%);
-  box-shadow: 0 2px 2px #45220f76;
 }
 
 .credential-mount:focus-visible {
@@ -119,7 +108,7 @@
   .credential-mount:hover {
     z-index: 1;
     transform: perspective(750px) translateY(-2px) rotateX(4deg);
-    box-shadow: 0 4px 0 #795235, 2px 8px 14px #190b0aaa, inset 0 1px 0 #fff6df;
+    box-shadow: 0 3px 0 #3b2013, 2px 8px 14px #190b0aaa;
   }
 }
 
@@ -128,9 +117,10 @@
   place-items: center;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid #a888554a;
-  border-radius: 2px 2px 0 0;
-  background: #fffcf4;
+  border: 1px solid #bd985d;
+  padding: clamp(2px, .28cqw, 4px);
+  background: #f6efde;
+  box-shadow: inset 1px 2px 3px #39211244;
 }
 
 .credential-preview img {
@@ -145,13 +135,15 @@
   grid-template-columns: minmax(0, 1fr) 11px;
   align-content: center;
   align-items: center;
-  gap: 2px;
-  padding: clamp(3px, 0.52cqw, 6px) 3px 1px;
+  gap: 1px;
+  padding: 3px 6px;
+  background: linear-gradient(105deg, #c6a46e, #f0d5a1 36%, #d9bb88 76%, #c09b64);
+  box-shadow: inset 0 1px #fff0c5, inset 0 -1px #895c33;
 }
 
 .credential-name {
   grid-column: 1;
-  font: 650 clamp(0.66rem, 1.16cqw, 0.87rem)/1.13 var(--font-ui);
+  font: 600 clamp(0.66rem, 1.14cqw, 0.85rem)/1.12 Georgia, serif;
 }
 
 .credential-issuer {

@@ -1,6 +1,7 @@
 .projects-section {
   --gallery-ink: #241f1a;
   --gallery-muted: #675c50;
+  --gallery-brass: #895b25;
   --gallery-rule: #cfc5b8;
   --gallery-paper: #f7f4ed;
   position: relative;
@@ -13,40 +14,33 @@
 [data-theme="dark"] .projects-section {
   --gallery-ink: #f6f0e6;
   --gallery-muted: #c7b8a5;
+  --gallery-brass: #efca8f;
   --gallery-rule: #554c41;
   --gallery-paper: #191714;
 }
 
-.projects-head, .projects-toolbar, .projects-actions {
+.projects-toolbar, .projects-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
 
-.projects-head { align-items: flex-end; margin-bottom: clamp(24px, 2.4vw, 46px); }
-.gallery-credit, .gallery-years, .gallery-category, .gallery-stack, .confidential-status {
+.projects-head { margin-bottom: clamp(24px, 2.4vw, 46px); }
+.gallery-category, .gallery-stack, .confidential-status {
   font: 400 11px/1.4 var(--font-mono);
 }
-.gallery-credit {
-  display: flex;
-  gap: 12px;
-  align-items: center;
+.projects-head .sec-title {
+  font-family: 'Bebas Neue Local', Impact, sans-serif;
+  font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: .13em;
 }
-.gallery-credit span { color: var(--gallery-muted); }
-.gallery-years { color: var(--gallery-muted); padding-bottom: 7px; white-space: nowrap; }
-.projects-head h2 {
-  margin-top: 14px;
-  font: 600 clamp(70px, 7.8vw, 148px)/.88 var(--font-ui);
-  letter-spacing: -.084em;
+.projects-head .sec-title em {
+  font-family: 'Cormorant Garamond Local', Georgia, serif;
+  text-transform: none;
+  -webkit-text-stroke: 1px var(--gallery-brass);
 }
-.projects-head h2 em {
-  color: var(--gallery-muted);
-  font: italic 400 1.12em/.83 'Cormorant Garamond Local', Georgia, serif;
-  letter-spacing: -.07em;
-}
+.projects-head .sec-tag { color: var(--gallery-brass); }
 
 .projects-toolbar {
   border-top: 1px solid var(--gallery-rule);
@@ -196,10 +190,6 @@
 }
 @media (max-width: 680px) {
   .projects-section { padding-inline: 5vw; }
-  .projects-head { display: block; position: relative; }
-  .projects-head h2 { font-size: clamp(51px, 12.8vw, 82px); margin-top: 18px; }
-  .gallery-years { position: absolute; top: 0; right: 0; font-size: 10px; }
-  .gallery-credit { font-size: 9px; gap: 6px; }
   .projects-toolbar { gap: 4px; }
   .gallery-views button { min-height: 44px; gap: 5px; padding-inline: 8px; }
   .gallery-filter { min-width: 0; }

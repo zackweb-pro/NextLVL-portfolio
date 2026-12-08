@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowUpRight, LockKeyhole } from 'lucide-react';
 import StickySection from './StickySection';
 import '../styles/ExperienceSection.css';
@@ -6,8 +6,6 @@ import '../styles/ExperienceSection.css';
 type Experience = {
   id: string;
   year: string;
-  position: { x: number; y: number; stem: number };
-  landmark: { x: string; y: string };
   chapter: string;
   company: string;
   shortCompany?: string;
@@ -21,14 +19,10 @@ type Experience = {
   confidential?: boolean;
 };
 
-const LANDSCAPE_SRC = '/assets/experience-world.webp';
-
 const experiences: Experience[] = [
   {
     id: 'gap',
     year: '2024',
-    position: { x: 0.186, y: 0.776, stem: 1.45 },
-    landmark: { x: '15%', y: '59%' },
     chapter: 'Application development',
     period: 'Jul 2024 — Aug 2024',
     company: 'Somap & Service',
@@ -45,8 +39,6 @@ const experiences: Experience[] = [
   {
     id: 'serviq',
     year: '2025',
-    position: { x: 0.506, y: 0.592, stem: 7.1 },
-    landmark: { x: '43%', y: '47%' },
     chapter: 'Distributed systems',
     shortCompany: 'UGP',
     period: 'Jun 2025 — Aug 2025',
@@ -65,8 +57,6 @@ const experiences: Experience[] = [
   {
     id: 'inforisk',
     year: '2026',
-    position: { x: 0.855, y: 0.525, stem: 9.15 },
-    landmark: { x: '82%', y: '33%' },
     chapter: 'Financial systems',
     period: 'Feb 2026 — Aug 2026',
     company: 'Inforisk',
@@ -76,62 +66,9 @@ const experiences: Experience[] = [
   },
 ];
 
-function JourneyTrail() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const route = [{ x: 0.034, y: 0.763 }, ...experiences.map(chapter => chapter.position), { x: 0.948, y: 0.508 }];
-    const observer = new ResizeObserver(([{ contentRect: { width, height } }]) => {
-      const ctx = canvas.getContext('2d');
-      if (!ctx || !width || !height) return;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      ctx.scale(ratio, ratio);
-
-      const brass = ctx.createLinearGradient(0, 0, width, 0);
-      brass.addColorStop(0, '#f4cc8a00');
-      brass.addColorStop(0.17, '#ffd78e');
-      brass.addColorStop(0.54, '#ffe1a8');
-      brass.addColorStop(0.86, '#ffdd9d');
-      brass.addColorStop(1, '#f4cc8a00');
-
-      ctx.beginPath();
-      ctx.moveTo(route[0].x * width, route[0].y * height);
-      route.slice(1).forEach((end, index) => {
-        const start = route[index];
-        const span = end.x - start.x;
-        ctx.bezierCurveTo(
-          (start.x + span * 0.44) * width, (start.y + 0.05) * height,
-          (end.x - span * 0.38) * width, (end.y - 0.055) * height,
-          end.x * width, end.y * height,
-        );
-      });
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = '#9f61223d';
-      ctx.lineWidth = width < 600 ? 4 : 8;
-      ctx.stroke();
-      ctx.strokeStyle = brass;
-      ctx.shadowColor = '#d89b46';
-      ctx.shadowBlur = width < 600 ? 3 : 7;
-      ctx.lineWidth = width < 600 ? 1.45 : 2.65;
-      ctx.stroke();
-    });
-
-    observer.observe(canvas);
-    return () => observer.disconnect();
-  }, []);
-
-  return <canvas className="evolution-trail" ref={canvasRef} aria-hidden="true" />;
-}
-
 export default function ExperienceSection() {
   const [selected, setSelected] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const landmark = experiences[selected].landmark;
 
   function navigateChapters(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const lastIndex = experiences.length - 1;
@@ -161,30 +98,14 @@ export default function ExperienceSection() {
 
       <div className="evolution-timeline" role="tablist" aria-labelledby="evolution-heading">
         <div className="evolution-landscape" role="presentation">
-          <img className="evolution-art" src={LANDSCAPE_SRC} width="2172" height="724" alt="" loading="lazy" decoding="async" />
-          <img
-            className="evolution-illumination"
-            src={LANDSCAPE_SRC}
-            width="2172"
-            height="724"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            style={{ '--journey-light-x': landmark.x, '--journey-light-y': landmark.y } as CSSProperties}
-          />
-          <JourneyTrail />
-          {experiences.map(({ id, year, chapter, company, shortCompany, confidential, position }, index) => (
+          <img className="evolution-art" src="/assets/experience-facades.webp" width="2172" height="724" alt="" loading="lazy" decoding="async" />
+          {experiences.map(({ id, year, chapter, company, shortCompany, confidential }, index) => (
             <button
               key={id}
               className="evolution-tab"
               id={`experience-tab-${id}`}
               type="button"
               role="tab"
-              style={{
-                '--station-x': `${position.x * 100}%`,
-                '--station-y': `${position.y * 100}%`,
-                '--station-stem': `${position.stem}cqw`,
-              } as CSSProperties}
               aria-selected={selected === index}
               aria-controls={`experience-panel-${id}`}
               tabIndex={selected === index ? 0 : -1}
