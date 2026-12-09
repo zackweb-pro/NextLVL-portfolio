@@ -1802,6 +1802,20 @@
   pointer-events: none;
 }
 
+.hero-tree-light { display: none; }
+
+[data-theme="dark"] .hero-tree-light {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/assets/ENSIAS_BG.png") center bottom / contain no-repeat;
+  filter: sepia(1) saturate(1.65) brightness(.76);
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse min(16vw, 188px) 43% at 50% 37%, #000b 0%, #0008 39%, #0003 72%, transparent 100%);
+  opacity: .28;
+}
+
 .persistent-logo {
   top: 18px;
   left: calc((100vw - var(--instrument-rail, 0px)) / 2);

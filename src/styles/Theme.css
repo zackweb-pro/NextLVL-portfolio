@@ -188,7 +188,7 @@
       body, .page-wrap, .stack-section, .projects-scroll-shell, .reference-hero,
       .reference-copy h1, .reference-copy h1 em, .reference-copy p,
       .reference-kicker, .reference-actions a, .dock-icon-wrap,
-      .proj-card, .projects-more-card, .portrait-nameplate, .portrait-nameplate span
+      .portrait-nameplate, .portrait-nameplate span
     ) {
       transition: background-color 340ms ease, color 340ms ease,
         border-color 340ms ease, box-shadow 340ms ease, transform 300ms ease;

@@ -27,9 +27,6 @@
 }
 
 .projects-head { margin-bottom: clamp(24px, 2.4vw, 46px); }
-.gallery-category, .gallery-stack, .confidential-status {
-  font: 400 11px/1.4 var(--font-mono);
-}
 .projects-head .sec-title {
   font-family: 'Bebas Neue Local', Impact, sans-serif;
   font-weight: 400;
@@ -46,21 +43,22 @@
   border-top: 1px solid var(--gallery-rule);
   padding-block: 11px;
 }
-.gallery-views { display: flex; gap: 3px; }
-.gallery-views button, .gallery-filter select, .projects-actions button, .projects-actions a {
+.projects-count {
+  color: var(--gallery-muted);
+  font: 400 .7rem/1.25 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.gallery-filter select, .projects-actions a {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   border: 0;
-  border-radius: 0;
   color: var(--gallery-muted);
   background: transparent;
   font: 500 13px/1.1 var(--font-ui);
 }
-.gallery-views button { padding-inline: 13px; border-radius: 3px; }
-.gallery-views button[aria-pressed="true"] { color: var(--gallery-paper); background: var(--gallery-ink); }
 .gallery-filter { position: relative; }
 .gallery-filter select {
   width: 100%;
@@ -72,90 +70,6 @@
 }
 .gallery-filter select option { background: var(--gallery-paper); color: var(--gallery-ink); }
 .gallery-filter svg { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); pointer-events: none; }
-
-.gallery-collection--gallery {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  grid-auto-flow: row dense;
-  align-items: start;
-  gap: clamp(10px, 1vw, 20px);
-}
-.gallery-collection--gallery[data-packed] {
-  grid-auto-rows: 1px;
-  row-gap: 0;
-}
-.proj-card {
-  position: relative;
-  isolation: isolate;
-  min-width: 0;
-}
-.gallery-collection--gallery .proj-card {
-  overflow: hidden;
-  background: #292823;
-  color: #fff;
-}
-.gallery-art {
-  width: 100%;
-}
-.gallery-art img { display: block; width: 100%; height: auto; aspect-ratio: auto 1672 / 941; }
-.gallery-collection--gallery .gallery-caption {
-  display: flex;
-  flex-direction: column;
-  padding: clamp(10px, 1vw, 18px) clamp(16px, 1.45vw, 28px);
-}
-.gallery-collection--gallery .gallery-screen .gallery-caption {
-  background: #282622;
-}
-.gallery-collection--gallery .gallery-private {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  background: #193029;
-}
-.gallery-private .gallery-art { display: grid; place-items: center; background: #193029; color: #d3c5a6; }
-.gallery-collection--gallery .gallery-private .gallery-art {
-  position: absolute;
-  width: auto;
-  top: 20px;
-  right: 20px;
-}
-.gallery-category {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  text-transform: uppercase;
-  letter-spacing: .1em;
-}
-.gallery-collection--gallery .gallery-category { color: #e3dccf; }
-.gallery-collection--gallery .gallery-category::before { content: ""; width: 20px; height: 1px; background: currentColor; }
-.gallery-caption h3 {
-  font: 500 clamp(29px, 2.9vw, 58px)/.97 var(--font-ui);
-  letter-spacing: -.065em;
-  overflow-wrap: anywhere;
-}
-.gallery-collection--gallery h3 { margin: 5px 53px 0 0; }
-.gallery-collection--gallery.is-curated .proj-card:first-child h3 { font-size: clamp(42px, 4.5vw, 82px); }
-.gallery-collection--gallery .proj-card:has(.confidential-status) h3 {
-  font: 400 clamp(37px, 3.7vw, 68px)/.9 'Cormorant Garamond Local', Georgia, serif;
-  letter-spacing: -.035em;
-}
-.gallery-stack, .confidential-status { margin-top: 9px; }
-.gallery-stack { letter-spacing: .025em; }
-.confidential-status { display: inline-flex; align-items: center; gap: 6px; }
-.project-case-open {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: -44px 0 0 auto;
-  background: #15131038;
-  border: 1px solid #ffffffa6;
-  border-radius: 50%;
-  color: #fff;
-}
-.project-case-open::after { content: ""; position: absolute; inset: 0; }
-.proj-card:has(.project-case-open:focus-visible) { outline: 3px solid var(--gold); outline-offset: 3px; }
-.gallery-empty { grid-column: 1 / -1; align-self: center; text-align: center; color: var(--gallery-muted); font: 16px/1.4 var(--font-ui); }
 
 .project-index {
   --index-columns: minmax(0, 1.5fr) minmax(110px, .78fr) minmax(130px, 1fr) 21px;
@@ -226,8 +140,8 @@
   width: clamp(53px, 5vw, 72px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #4255d9;
-  color: white;
+  background: var(--gold);
+  color: #21170f;
   font: 600 14px/1 var(--font-ui);
 }
 .index-open[data-preview="pointer"], .index-open:focus-visible { z-index: 2; }
@@ -254,31 +168,18 @@
 @media (prefers-reduced-motion: reduce) {
   .index-open .index-preview, .index-open[data-preview="pointer"] .index-preview { transition: none; }
 }
-.gallery-collection--index .gallery-empty { padding: 40px 0; }
-.projects-actions { border-top: 1px solid var(--gallery-rule); margin-top: 19px; padding-top: 12px; }
-.projects-actions a { margin-left: auto; }
-.projects-actions button { color: var(--gallery-ink); }
-.projects-actions :is(a,button):hover { text-decoration: underline; text-underline-offset: 4px; }
-@media (hover: hover) and (pointer: fine) {
-  .proj-card:has(.project-case-open:hover) .project-case-open { color: #171410; background: #fffaf0; }
+.projects-empty {
+  margin: 0;
+  padding: 48px 0;
+  color: var(--gallery-muted);
+  font: 400 1rem/1.4 var(--font-ui);
 }
+.projects-actions { justify-content: flex-end; border-top: 1px solid var(--gallery-rule); padding-top: 12px; }
+.projects-actions a:hover { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 1023px), (hover: none) and (pointer: coarse) {
   .projects-section { padding: 115px 5vw 55px; }
 }
-@media (max-width: 680px) {
-  .projects-section { padding-inline: 5vw; }
-  .projects-toolbar { gap: 4px; }
-  .gallery-views button { min-height: 44px; gap: 5px; padding-inline: 8px; }
-  .gallery-filter { min-width: 0; }
-  .gallery-filter select { min-height: 44px; font-size: 12px; }
-  .gallery-collection--gallery, .gallery-collection--gallery[data-packed] {
-    display: flex;
-    align-items: stretch;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .gallery-empty { padding-block: 30px; }
-}
+@media (max-width: 680px) { .gallery-filter select { font-size: 12px; } }
 @media (max-width: 680px), (hover: none) {
   .index-head { display: none; }
   .index-row {

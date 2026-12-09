@@ -212,29 +212,35 @@
 
 .education-honors {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: clamp(27px, 3vw, 46px);
-  padding-top: clamp(16px, 2vw, 29px);
-  border-top: 1px solid var(--atlas-rule);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 640px);
+  margin-top: clamp(20px, 2vw, 29px);
+  border-block: 1px solid var(--atlas-rule);
 }
 
 .education-honors > div {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 5px;
   min-width: 0;
-  padding: 0 9px;
-  text-align: center;
+  padding: clamp(10px, 1.5vw, 19px) 8px clamp(10px, 1.5vw, 19px) 0;
 }
 
-.education-honors > div + div { border-inline-start: 1px solid var(--atlas-rule); }
+.education-honors > div + div {
+  padding-inline-start: clamp(10px, 2vw, 28px);
+  border-inline-start: 1px solid var(--atlas-rule);
+}
 .education-honors dt { color: var(--atlas-ink); }
 
 .education-honor-rank {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   order: -1;
   color: var(--atlas-brass);
-  font: italic 600 clamp(2.1rem, 4.6vw, 4.3rem)/0.93 var(--font-serif);
+  font: italic 600 clamp(2.1rem, 4.4vw, 4rem)/.93 'Cormorant Garamond Local', Georgia, serif;
   letter-spacing: -0.025em;
 }
 
@@ -247,6 +253,15 @@
 .education-honor-context {
   font-size: 0.64rem;
   letter-spacing: 0.07em;
+}
+
+.education-percentile {
+  padding: 4px 6px;
+  border: 1px solid var(--atlas-rule);
+  border-radius: 2px;
+  font: 600 .61rem/1.15 var(--font-mono);
+  letter-spacing: .06em;
+  white-space: nowrap;
 }
 
 @media (max-width: 768px) {

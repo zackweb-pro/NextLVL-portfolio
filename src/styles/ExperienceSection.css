@@ -5,7 +5,9 @@
   --journey-paper: #f9f3e5;
   --journey-print: #e8d9bd;
   --journey-pin: #bd8a46;
-  --journey-halo: #dca74e55;
+  --journey-ink: #51493e;
+  --journey-sheet: #faf4e8;
+  --journey-shade: #e0d6c2;
   position: relative;
   isolation: isolate;
   background:
@@ -21,7 +23,9 @@
   --journey-paper: #282017;
   --journey-print: #493524;
   --journey-pin: #d7a458;
-  --journey-halo: #d9a14759;
+  --journey-ink: #ded0b9;
+  --journey-sheet: #30271e;
+  --journey-shade: #554331;
   background: radial-gradient(ellipse at 59% 36%, #71472332, transparent 69%), var(--bg);
 }
 
@@ -67,24 +71,37 @@
   grid-column: 1 / -1;
   width: 100%;
   height: auto;
-  mix-blend-mode: multiply;
-  filter: saturate(0.82);
-  opacity: 0.94;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-[data-theme="dark"] .evolution-art {
-  mix-blend-mode: normal;
-  filter: brightness(0.74) saturate(0.85) contrast(1.13) drop-shadow(0 8px 14px #100b06aa);
-  opacity: 0.94;
+.evolution-route, .evolution-medallion { stroke: var(--journey-pin); }
+.evolution-route circle { fill: var(--journey-sheet); }
+.evolution-medallion { fill: color-mix(in srgb, var(--journey-paper) 42%, transparent); }
+.evolution-medallion[data-active="true"] {
+  fill: color-mix(in srgb, var(--journey-paper) 92%, var(--journey-pin));
+  stroke: var(--journey-brass);
+}
+.evolution-illustration { stroke: var(--journey-ink); }
+.evolution-sheet { fill: var(--journey-sheet); }
+.evolution-shade { fill: var(--journey-shade); }
+.evolution-detail { stroke: var(--journey-brass); }
+.evolution-illustration[data-active="true"] .evolution-sheet {
+  fill: color-mix(in srgb, var(--journey-sheet) 90%, var(--journey-pin));
+}
+
+@media (max-width: 768px) {
+  .evolution-art { stroke-width: 1.65; }
 }
 
 .evolution-tab {
-  --pin-size: clamp(12px, 1.35vw, 18px);
-  --pin-stem: 7px;
+  --pin-size: clamp(8px, 1vw, 12px);
+  --pin-stem: 4px;
   position: relative;
   display: grid;
+  grid-template-rows: auto 1fr;
   justify-items: center;
-  align-content: start;
   gap: 5px;
   width: 100%;
   padding: 0 3px 6px;
@@ -109,33 +126,32 @@
   width: var(--pin-size);
   aspect-ratio: 1;
   margin-bottom: var(--pin-stem);
-  border: 2px solid var(--journey-pin);
+  border: 1px solid var(--journey-brass);
   border-radius: 50%;
   background: var(--journey-paper);
-  box-shadow: 0 0 0 3px var(--journey-halo), 0 0 8px #ffd68790, 0 0 14px #c18e55b3;
-  transition: box-shadow 220ms ease, background-color 220ms ease, border-color 220ms ease;
+  transition: background-color 220ms ease;
 }
 
 .evolution-pin::after {
   content: "";
   position: absolute;
-  top: calc(100% + 2px);
+  top: 100%;
   left: calc(50% - 0.5px);
   width: 1px;
   height: calc(var(--pin-stem) + 4px);
-  background: linear-gradient(#ffe1a8, var(--journey-pin));
+  background: var(--journey-pin);
 }
 
 .evolution-tab:is(:hover, [aria-selected="true"]) .evolution-pin {
-  border-color: var(--journey-brass);
-  background: #fff0c5;
-  box-shadow: 0 0 0 4px var(--journey-halo), 0 0 0 8px color-mix(in srgb, var(--journey-halo) 44%, transparent), 0 0 16px #ecb65391;
+  background: var(--journey-pin);
 }
 
 .evolution-note {
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
   justify-items: center;
   gap: 5px;
   width: min(100%, 256px);
@@ -147,19 +163,15 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  border: 1px solid color-mix(in srgb, var(--journey-rule) 50%, transparent);
-  border-top-color: var(--journey-rule);
+  border: 1px solid var(--journey-rule);
   border-radius: 9px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--journey-paper) 92%, var(--journey-pin)), var(--journey-paper) 70%);
-  box-shadow: 0 5px 16px color-mix(in srgb, var(--journey-brass) 8%, transparent);
+  background: var(--journey-paper);
   opacity: 0.85;
   transition: opacity 200ms ease, border-color 200ms ease;
 }
 
 .evolution-tab:is(:hover, [aria-selected="true"]) .evolution-note::before { opacity: 1; }
-.evolution-tab[aria-selected="true"] .evolution-note::before {
-  border-top-color: color-mix(in srgb, var(--journey-brass) 52%, var(--journey-rule));
-}
+.evolution-tab[aria-selected="true"] .evolution-note::before { border-color: var(--journey-pin); }
 
 .evolution-year,
 .evolution-chapter,
@@ -170,7 +182,7 @@
 
 .evolution-year {
   color: var(--journey-brass);
-  font: 400 clamp(1.62rem, 3.4vw, 3.15rem)/0.95 var(--font-display);
+  font: 400 clamp(1.62rem, 3.4vw, 3.15rem)/0.95 'Bebas Neue Local', var(--font-display);
   letter-spacing: 0.025em;
 }
 
@@ -341,7 +353,7 @@
 
 @media (min-width: 900px) {
   .section.experience-section { padding-block-start: clamp(78px, 6.4vw, 106px); }
-  .evolution-timeline { margin-top: clamp(-42px, -3vw, -18px); }
+  .evolution-timeline { margin-top: clamp(12px, 1.5vw, 24px); }
 }
 
 @media (min-width: 1100px) {

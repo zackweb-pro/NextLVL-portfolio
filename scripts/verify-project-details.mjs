@@ -48,8 +48,8 @@ try {
   await command('Page.enable');
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 960, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: `${origin}/?case-qa=${Date.now()}#project/inforisk` });
-  await until("location.hash === '#projects' && document.querySelector('.confidential-status')", 'confidential link returns to the project list');
-  assert(await evaluate("!document.querySelector('dialog[open], .confidential-art img, .iceberg-model a, .iceberg-model button')"), 'private case has no viewer and iceberg skills are static');
+  await until("location.hash === '#projects' && document.querySelector('.index-private')", 'confidential link returns to the project list');
+  assert(await evaluate("!document.querySelector('dialog[open], .index-private img, .index-private button, .iceberg-model a, .iceberg-model button')"), 'private case has no viewer and iceberg skills are static');
   await evaluate("window.location.hash = '#project/ourbusway'");
   await until("document.querySelector('.project-details-dialog[open]')", 'public case study opens');
   await until("document.querySelector('.case-product-frame img')?.complete && document.querySelector('.case-product-frame img')?.naturalWidth > 0", 'product screenshot');
@@ -119,16 +119,15 @@ try {
   await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await until("!document.querySelector('.project-details-dialog[open]')", 'Escape closes case study');
-  await click('.projects-more-card');
-  await until("document.querySelectorAll('.proj-card').length === 11 && document.querySelectorAll('.project-case-open').length === 10", 'see all reveals one private entry and ten public case studies');
-  await click('.proj-card:nth-child(9) .project-case-open');
-  await until("document.title.startsWith('FormSaver') && document.querySelector('dialog[open]')", 'card opens detail');
+  await until("document.querySelectorAll('.index-open').length === 10 && document.querySelectorAll('.index-private').length === 1", 'index shows one private entry and ten public case studies');
+  await click('.index-open[aria-label^="View project: FormSaver"]');
+  await until("document.title.startsWith('FormSaver') && document.querySelector('dialog[open]')", 'index row opens detail');
   await evaluate("document.querySelector('.case-footer > div > button').click()");
   await until("document.title.startsWith('Nova')", 'next project');
   await evaluate("document.querySelector('.case-back').click()");
   await until("!document.querySelector('dialog[open]')", 'close returns to portfolio');
   assert.equal(runtimeErrors.length, 0, `Runtime errors: ${runtimeErrors.join(', ')}`);
-  console.log('PASS: drag, custom scrolling, zoom, component list, 320/390/768px overflow, Escape, see all, card navigation, next, and back');
+  console.log('PASS: drag, custom scrolling, zoom, component list, 320/390/768px overflow, Escape, index navigation, next, and back');
 } finally {
   socket.close();
 }

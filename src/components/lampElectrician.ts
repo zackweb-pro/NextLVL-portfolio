@@ -146,20 +146,6 @@ function leg(ctx: Pen, sprite: HTMLImageElement, hip: Point, foot: Point) {
   limb(ctx, sprite, 4, hip, knee, 10.5);
 }
 
-function capPatch(ctx: Pen, facing: number) {
-  ctx.save();
-  ctx.translate(0, -23);
-  ctx.scale(facing, 1);
-  ctx.fillStyle = '#29362b';
-  ctx.beginPath(); ctx.roundRect(-12, -4, 24, 8.5, 1.6); ctx.fill();
-  ctx.strokeStyle = '#bfaa74'; ctx.lineWidth = .6; ctx.stroke();
-  ctx.fillStyle = '#fff3cd';
-  ctx.font = 'bold 6.4px Arial, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('ZACKWEB', 0, .6, 22);
-  ctx.restore();
-}
 
 export function drawRepair(ctx: Pen, sprite: HTMLImageElement, beat: Beat, t: number) {
   ctx.clearRect(-175, 0, 370, 232);
@@ -237,8 +223,6 @@ export function drawRepair(ctx: Pen, sprite: HTMLImageElement, beat: Beat, t: nu
   ctx.rotate(profile * -.09 + tighten * -.025 + (entering || exiting ? .035 * stride : 0));
   if (profile < 1) part(ctx, sprite, 0, -15, -29, 30, 33);
   if (profile > 0) { ctx.globalAlpha = profile; part(ctx, sprite, 1, -14.5, -29, 29, 32); }
-  ctx.globalAlpha = 1;
-  capPatch(ctx, face);
   ctx.restore();
   if (tool > 0) {
     ctx.save(); ctx.translate(hand.x, hand.y); ctx.rotate(toolAngle); ctx.globalAlpha = tool;

@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowUpRight, LockKeyhole } from 'lucide-react';
 import StickySection from './StickySection';
+import ExperienceDiagram from './ExperienceDiagram';
 import '../styles/ExperienceSection.css';
 
 type Experience = {
@@ -98,7 +99,7 @@ export default function ExperienceSection() {
 
       <div className="evolution-timeline" role="tablist" aria-labelledby="evolution-heading">
         <div className="evolution-landscape" role="presentation">
-          <img className="evolution-art" src="/assets/experience-facades.webp" width="2172" height="724" alt="" loading="lazy" decoding="async" />
+          <ExperienceDiagram selected={selected} />
           {experiences.map(({ id, year, chapter, company, shortCompany, confidential }, index) => (
             <button
               key={id}

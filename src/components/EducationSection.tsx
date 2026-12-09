@@ -39,9 +39,8 @@ const education = [
 ];
 
 const distinctions = [
-  { value: '166', ordinal: 'th', title: 'National CNC ranking', context: 'TSI · 2023' },
   { value: '1', ordinal: 'st', title: 'Regional distinction', context: 'Casablanca-Settat · Engineering Science' },
-  { value: '2', ordinal: 'nd', title: 'Provincial ranking', context: 'Berrechid · Overall' },
+  { value: '166', ordinal: 'th', title: 'National CNC ranking', context: 'TSI · 2023', percentile: 'TOP 22%' },
 ];
 
 export default function EducationSection() {
@@ -50,6 +49,18 @@ export default function EducationSection() {
       <header className="education-atlas-heading">
         <span className="sec-tag">/ Education · 2018–2026</span>
         <h2 id="education-title" className="sec-title">Built from <em>the ground up.</em></h2>
+        <dl className="education-honors" aria-label="Academic distinctions">
+          {distinctions.map(distinction => (
+            <div key={distinction.title}>
+              <dt>{distinction.title}</dt>
+              <dd className="education-honor-rank">
+                <span>{distinction.value}<sup>{distinction.ordinal}</sup></span>
+                {distinction.percentile && <span className="education-percentile">{distinction.percentile}</span>}
+              </dd>
+              <dd className="education-honor-context">{distinction.context}</dd>
+            </div>
+          ))}
+        </dl>
         <p>My path from technical sciences and preparatory classes to software engineering at ENSIAS.</p>
       </header>
 
@@ -101,15 +112,6 @@ export default function EducationSection() {
         ))}
       </ol>
 
-      <dl className="education-honors" aria-label="Academic distinctions">
-        {distinctions.map(distinction => (
-          <div key={distinction.title}>
-            <dt>{distinction.title}</dt>
-            <dd className="education-honor-rank">{distinction.value}<sup>{distinction.ordinal}</sup></dd>
-            <dd className="education-honor-context">{distinction.context}</dd>
-          </div>
-        ))}
-      </dl>
     </StickySection>
   );
 }

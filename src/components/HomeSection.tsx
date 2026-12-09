@@ -27,6 +27,7 @@ export default function HomeSection({ heroRef }: HomeSectionProps) {
       </nav>
 
       <div className="reference-grid" aria-hidden="true" />
+      <div className="hero-tree-light" aria-hidden="true" />
 
       <div className="hero-layout">
         <div className="hero-left">
