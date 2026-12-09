@@ -48,6 +48,8 @@ try {
   await command('Page.enable');
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 960, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: `${origin}/?case-qa=${Date.now()}#project/inforisk` });
+  await until("document.querySelector('.gallery-views')", 'project view switch is ready');
+  await evaluate("document.querySelector('.gallery-views button:last-child').click()");
   await until("location.hash === '#projects' && document.querySelector('.index-private')", 'confidential link returns to the project list');
   assert(await evaluate("!document.querySelector('dialog[open], .index-private img, .index-private button, .iceberg-model a, .iceberg-model button')"), 'private case has no viewer and iceberg skills are static');
   await evaluate("window.location.hash = '#project/ourbusway'");

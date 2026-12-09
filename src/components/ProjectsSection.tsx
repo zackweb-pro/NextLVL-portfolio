@@ -1,24 +1,63 @@
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
-import { PROJECTS, type Project } from '../data/projectCaseStudies';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, ChevronDown, LayoutGrid, List, LockKeyhole } from 'lucide-react';
+import { PROJECTS, type PortfolioProject, type Project } from '../data/projectCaseStudies';
 import ProjectDetails from './ProjectDetails';
 import ProjectIndex from './ProjectIndex';
 
 const FILTERS = ['All work', 'Web applications', 'Mobile applications', 'Extensions', 'Other'];
+const FEATURED_COUNT = 3;
+const VIEW_KEY = 'zo-project-view';
+type ProjectView = 'gallery' | 'index';
+
+function initialView(): ProjectView {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'gallery' ? 'gallery' : 'index';
+  } catch {
+    return 'index';
+  }
+}
+
 const featuredOrder = ['ourbusway', 'pipelinex', 'inforisk'];
-const indexProjects = [
+const orderedProjects = [
   ...featuredOrder.flatMap(slug => PROJECTS.filter(project => project.slug === slug)),
   ...PROJECTS.filter(project => !featuredOrder.includes(project.slug)),
 ];
 const caseStudies = PROJECTS.filter((project): project is Project => !project.confidential);
 
 export default function ProjectsSection() {
+  const gridRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState('All work');
+  const [view, setView] = useState(initialView);
+  const [showAll, setShowAll] = useState(false);
   const [selectedSlug, setSelectedSlug] = useState(() => window.location.hash.startsWith('#project/') ? window.location.hash.slice(9) : null);
   const selectedProject = caseStudies.find(project => project.slug === selectedSlug);
   const nextProject = caseStudies[(caseStudies.findIndex(project => project.slug === selectedSlug) + 1) % caseStudies.length];
-  const filteredProjects = indexProjects.filter(project => filter === 'All work' || project.categories.includes(filter));
+  const filteredProjects = orderedProjects.filter(project => filter === 'All work' || project.categories.includes(filter));
   const projectCount = filteredProjects.length;
+  const galleryProjects = showAll ? filteredProjects : filteredProjects.slice(0, FEATURED_COUNT);
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.proj-card'));
+    function packCards() {
+      if (!grid) return;
+      const gap = parseFloat(getComputedStyle(grid).columnGap);
+      const heights = cards.map(card => card.getBoundingClientRect().height);
+      cards.forEach((card, index) => {
+        card.style.gridRowEnd = `span ${Math.ceil(heights[index] + gap)}`;
+      });
+      grid.dataset.packed = '';
+    }
+    packCards();
+    const observer = new ResizeObserver(packCards);
+    cards.forEach(card => observer.observe(card));
+    return () => {
+      observer.disconnect();
+      delete grid.dataset.packed;
+      cards.forEach(card => card.style.removeProperty('grid-row-end'));
+    };
+  }, [view, filter, showAll]);
 
   useEffect(() => {
     const synchronizeProject = () => {
@@ -26,6 +65,7 @@ export default function ProjectsSection() {
       if (PROJECTS.some(project => project.slug === slug && project.confidential)) {
         window.history.replaceState(null, '', '#projects');
         setFilter('All work');
+        setShowAll(false);
         setSelectedSlug(null);
         document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' });
         return;
@@ -61,18 +101,38 @@ export default function ProjectsSection() {
     setSelectedSlug(nextProject.slug);
   };
 
+  function selectView(next: ProjectView) {
+    setView(next);
+    try { localStorage.setItem(VIEW_KEY, next); } catch { /* Keep the choice for this visit. */ }
+  }
+
+  function revealAllProjects() {
+    setShowAll(true);
+    requestAnimationFrame(() => gridRef.current?.querySelectorAll<HTMLElement>('h3')[FEATURED_COUNT]?.focus());
+  }
+
   return (
     <div className="projects-scroll-shell" id="projects">
       <section className="projects-section" aria-labelledby="projects-title">
         <header className="projects-head">
           <span className="sec-tag">/ Selected work · 2024–26</span>
-          <h2 className="sec-title" id="projects-title">Project <em>index.</em></h2>
+          <h2 className="sec-title" id="projects-title">Project <em>{view}.</em></h2>
         </header>
 
         <div className="projects-toolbar">
-          <span className="projects-count">{projectCount} {projectCount === 1 ? 'project' : 'projects'}</span>
+          <div className="gallery-views" role="group" aria-label="Project display">
+            <button type="button" aria-pressed={view === 'gallery'} onClick={() => selectView('gallery')}>
+              <LayoutGrid size={15} aria-hidden="true" /> Gallery
+            </button>
+            <button type="button" aria-pressed={view === 'index'} onClick={() => selectView('index')}>
+              <List size={17} aria-hidden="true" /> Index
+            </button>
+          </div>
           <div className="gallery-filter">
-            <select aria-label="Project category" value={filter} onChange={event => setFilter(event.target.value)}>
+            <select aria-label="Project category" value={filter} onChange={event => {
+              setFilter(event.target.value);
+              setShowAll(false);
+            }}>
               {FILTERS.map(category => {
                 const count = category === 'All work' ? PROJECTS.length : PROJECTS.filter(p => p.categories.includes(category)).length;
                 return <option key={category} value={category}>{category} ({count})</option>;
@@ -82,15 +142,47 @@ export default function ProjectsSection() {
           </div>
         </div>
 
-        {projectCount
+        {projectCount === 0 && <p className="projects-empty">No projects in this category yet.</p>}
+        {projectCount > 0 && (view === 'index'
           ? <ProjectIndex key={filter} projects={filteredProjects} onOpen={openProject} />
-          : <p className="projects-empty">No projects in this category yet.</p>}
+          : <div className={`gallery-collection--gallery ${filter === 'All work' ? 'is-curated' : ''}`} ref={gridRef}>
+              {galleryProjects.map(project => <ProjectCard key={project.slug} project={project} onOpen={openProject} />)}
+            </div>)}
 
         <footer className="projects-actions">
+          {view === 'gallery' && projectCount > FEATURED_COUNT && !showAll && (
+            <button className="projects-more-card" type="button" onClick={revealAllProjects}>
+              View all {projectCount} projects <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          )}
           <a href="https://github.com/zackweb-pro" target="_blank" rel="noreferrer">More on GitHub <ArrowUpRight size={15} /></a>
         </footer>
       </section>
       {selectedProject && <ProjectDetails project={selectedProject} nextProject={nextProject} onClose={closeProject} onNext={openNextProject} />}
     </div>
+  );
+}
+
+function ProjectCard({ project, onOpen }: { project: PortfolioProject; onOpen: (project: Project) => void }) {
+  return (
+    <article className={`proj-card ${project.confidential ? 'gallery-private' : 'gallery-screen'}`}>
+      <div className="gallery-art" aria-hidden="true">
+        {project.confidential
+          ? <LockKeyhole size={28} strokeWidth={1.25} />
+          : <img src={project.image} alt="" loading="lazy" decoding="async" />}
+      </div>
+      <div className="gallery-caption">
+        <p className="gallery-category">{project.confidential ? 'Private project' : project.tag}</p>
+        <h3 tabIndex={-1}>{project.title}</h3>
+        {project.confidential
+          ? <span className="confidential-status"><LockKeyhole size={13} aria-hidden="true" /> Confidential</span>
+          : <>
+              <p className="gallery-stack">{project.stack.slice(0, 3).join(' · ')}</p>
+              <button className="project-case-open" type="button" onClick={() => onOpen(project)} aria-label={`Explore project: ${project.title}`} aria-haspopup="dialog">
+                <ArrowUpRight size={23} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </>}
+      </div>
+    </article>
   );
 }
