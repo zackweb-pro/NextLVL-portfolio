@@ -213,71 +213,18 @@
   }
 }
 
-.lamp-electrician {
-  /* Register the screwdriver tip in the first atlas cell with the loose socket. */
-  --figure-height: clamp(134px, 13vw, 174px);
+.lamp-repair-scene {
   position: absolute;
   z-index: 2;
-  top: 26px;
-  left: calc(7px - var(--figure-height) * .675);
-  height: var(--figure-height);
-  aspect-ratio: 3 / 4;
+  top: 0;
+  left: -175px;
+  width: 370px;
+  height: 232px;
   pointer-events: none;
+  transform-origin: 175px 0;
 }
-.lamp-electrician-figure,
-.lamp-electrician-figure::before,
-.lamp-electrician-figure::after {
-  position: absolute;
-  inset: 0;
-}
-.lamp-electrician-figure { transform-origin: 48% 97%; }
-.lamp-electrician-figure::before, .lamp-electrician-figure::after {
-  content: "";
-  background: url('/assets/lamp-electrician.webp') left center / 200% 100% no-repeat;
-  transition: opacity 120ms ease;
-}
-.lamp-electrician-figure::after { background-position: right center; opacity: 0; }
-.theme-lamp:is([data-repair="staring"], [data-repair="leaving"]) .lamp-electrician-figure::before { opacity: 0; }
-.theme-lamp:is([data-repair="staring"], [data-repair="leaving"]) .lamp-electrician-figure::after { opacity: 1; }
-
-.lamp-electrician-shelf {
-  position: absolute;
-  left: -110px;
-  right: 15%;
-  top: 98%;
-  height: 6px;
-  border-radius: 0 3px 3px 0;
-  background: linear-gradient(#c8a471, #98683e 38%, #4b3020 42%, #966c47 77%, #5a3c28);
-  box-shadow: 0 2px 3px #32201436;
-}
-.lamp-electrician-shelf::after {
-  content: "";
-  position: absolute;
-  right: 8px;
-  top: 100%;
-  width: 29px;
-  height: 8px;
-  background: linear-gradient(145deg, #a67d49, #573c27);
-  clip-path: polygon(0 0, 100% 0, 16% 100%, 0 100%);
-}
-.theme-lamp[data-repair="arriving"] .lamp-electrician { animation: electrician-arrive 760ms both; }
-.theme-lamp[data-repair="working"] .lamp-electrician-figure { animation: electrician-tighten 760ms ease-in-out 2; }
-.theme-lamp[data-repair="leaving"] .lamp-electrician { animation: electrician-retreat 690ms both; }
-@keyframes electrician-arrive {
-  0% { transform: translateX(-170px); animation-timing-function: cubic-bezier(.17,.7,.28,1); }
-  78% { transform: translateX(2px); animation-timing-function: ease-in-out; }
-  100% { transform: none; }
-}
-@keyframes electrician-tighten {
-  0%, 100% { transform: none; }
-  30% { transform: skewX(-1.2deg) scaleY(.985); }
-  62% { transform: skewX(.7deg) scaleY(1.007); }
-  78% { transform: skewX(.48deg) scaleY(1.005); }
-}
-@keyframes electrician-retreat {
-  0% { transform: none; }
-  19% { transform: translateX(2px); animation-timing-function: cubic-bezier(.56,.02,.75,.72); }
-  100% { transform: translateX(-170px); }
+@media (max-width: 600px) {
+  .lamp-repair-scene { transform: scale(.9); }
 }
 .lamp-repair-status {
   position: absolute;
@@ -288,12 +235,8 @@
   white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
-  .theme-lamp[data-repair] :is(.theme-lamp-pendant, .theme-lamp-wire, .lamp-electrician, .lamp-electrician-figure) {
+  .theme-lamp[data-repair] :is(.theme-lamp-pendant, .theme-lamp-wire) {
     animation: none;
     transition: none;
   }
-  .lamp-electrician-figure::before, .lamp-electrician-figure::after { transition: none; }
-  .theme-lamp[data-repair="arriving"] .lamp-electrician { animation: electrician-fade 150ms ease-out both; }
-  .theme-lamp[data-repair="leaving"] .lamp-electrician { animation: electrician-fade 150ms ease-in reverse both; }
-  @keyframes electrician-fade { from { opacity: 0; } to { opacity: 1; } }
 }

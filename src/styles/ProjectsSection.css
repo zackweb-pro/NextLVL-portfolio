@@ -157,26 +157,103 @@
 .proj-card:has(.project-case-open:focus-visible) { outline: 3px solid var(--gold); outline-offset: 3px; }
 .gallery-empty { grid-column: 1 / -1; align-self: center; text-align: center; color: var(--gallery-muted); font: 16px/1.4 var(--font-ui); }
 
-.gallery-collection--index .proj-card {
+.project-index {
+  --index-columns: minmax(0, 1.5fr) minmax(110px, .78fr) minmax(130px, 1fr) 21px;
+  --index-gap: clamp(12px, 2vw, 30px);
+}
+.index-list { list-style: none; margin: 0; padding: 0; }
+.index-head, .index-row {
   display: grid;
-  grid-template-columns: clamp(70px, 8vw, 132px) minmax(0, 1fr);
+  grid-template-columns: var(--index-columns);
   align-items: center;
-  gap: clamp(16px, 2.5vw, 46px);
-  padding-block: 15px;
+  column-gap: var(--index-gap);
+  padding-inline: clamp(4px, .8vw, 14px);
+}
+.index-head {
+  padding-block: 22px 13px;
+  color: var(--gallery-muted);
+  font: 500 10px/1.2 var(--font-mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.index-row {
+  position: relative;
+  width: 100%;
+  min-height: clamp(78px, 7vw, 112px);
+  padding-block: 17px;
+  border: 0;
   border-top: 1px solid var(--gallery-rule);
+  border-radius: 0;
+  color: var(--gallery-ink);
+  background: transparent;
+  text-align: left;
+  font: 400 clamp(12px, 1vw, 16px)/1.35 var(--font-ui);
 }
-.gallery-collection--index .gallery-private .gallery-art { min-height: 44px; }
-.gallery-collection--index .gallery-caption {
+.index-title {
+  font: 450 clamp(24px, 2.3vw, 42px)/1.04 var(--font-ui);
+  letter-spacing: -.05em;
+  overflow-wrap: anywhere;
+}
+.index-category, .index-focus, .index-private svg { color: var(--gallery-muted); }
+.index-row > svg { justify-self: end; }
+.index-row:focus-visible { outline: 2px solid var(--gallery-brass); outline-offset: -2px; }
+.index-preview {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(31vw, 370px, 50vh);
+  aspect-ratio: 1;
+  padding: min(2.2vw, 24px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 12px;
+  place-items: center;
+  background: #eae8e3;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  translate: var(--preview-x, 0px) var(--preview-y, 0px);
+  transform: translate(-50%, -50%) scale(.94);
+  transition: opacity 150ms ease, transform 190ms ease, visibility 0s 190ms;
 }
-.gallery-collection--index h3 { grid-column: 1; font-size: clamp(23px, 2.4vw, 42px); margin-top: 5px; }
-.gallery-collection--index .gallery-category { color: var(--gallery-muted); grid-column: 1; }
-.gallery-collection--index .gallery-stack { display: none; }
-.gallery-collection--index :is(.project-case-open, .confidential-status) { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
-.gallery-collection--index .project-case-open { background: transparent; color: var(--gallery-ink); border-color: var(--gallery-rule); }
+[data-theme="dark"] .index-preview { background: #34312c; }
+.index-preview img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.index-view {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: clamp(53px, 5vw, 72px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #4255d9;
+  color: white;
+  font: 600 14px/1 var(--font-ui);
+}
+.index-open[data-preview="pointer"], .index-open:focus-visible { z-index: 2; }
+.index-open[data-preview="pointer"] .index-preview,
+.index-open:not([data-preview="dismissed"]):focus-visible .index-preview {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  transition-delay: 0s;
+}
+.index-open:focus-visible .index-preview { left: 67%; top: 50%; translate: none; }
+.index-open[data-preview="pointer"] .index-preview {
+  left: 0;
+  top: 0;
+  translate: var(--preview-x) var(--preview-y);
+  transition: translate 85ms ease-out, opacity 150ms ease, transform 190ms ease;
+}
+.index-open[data-preview="pointer"] > :is(.index-title, .index-category, .index-focus, svg) { opacity: .55; }
+.index-open[data-preview="pointer"] { cursor: none; }
+.index-list:has([data-preview="pointer"]) .index-open:not([data-preview="pointer"]):focus-visible .index-preview {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .index-open .index-preview, .index-open[data-preview="pointer"] .index-preview { transition: none; }
+}
 .gallery-collection--index .gallery-empty { padding: 40px 0; }
 .projects-actions { border-top: 1px solid var(--gallery-rule); margin-top: 19px; padding-top: 12px; }
 .projects-actions a { margin-left: auto; }
@@ -201,7 +278,36 @@
     gap: 12px;
   }
   .gallery-empty { padding-block: 30px; }
-  .gallery-collection--index .gallery-category { font-size: 9px; letter-spacing: .04em; }
-  .gallery-collection--index .proj-card { grid-template-columns: 58px minmax(0, 1fr); gap: 10px; }
-  .gallery-collection--index .confidential-status { grid-column: 1 / -1; grid-row: auto; margin-top: 5px; }
+}
+@media (max-width: 680px), (hover: none) {
+  .index-head { display: none; }
+  .index-row {
+    grid-template-columns: clamp(54px, 14vw, 94px) minmax(0, 1fr) 20px;
+    gap: 3px 13px;
+    min-height: 77px;
+    padding: 13px 2px;
+  }
+  .index-title { grid-area: 1 / 2; align-self: end; font-size: clamp(21px, 4.3vw, 30px); }
+  .index-category { grid-area: 2 / 2; align-self: start; }
+  .index-focus { display: none; }
+  .index-row > svg { grid-area: 1 / 3 / span 2; }
+  .index-private .index-focus { display: inline; grid-area: 2 / 2; }
+  .index-private .index-category { display: none; }
+  .index-open .index-preview, .index-open[data-preview] .index-preview, .index-open:focus-visible .index-preview {
+    position: static;
+    grid-area: 1 / 1 / span 2;
+    width: 100%;
+    aspect-ratio: auto;
+    padding: 0;
+    visibility: visible;
+    opacity: 1;
+    translate: none;
+    transform: none;
+    background: transparent;
+    transition: none;
+  }
+  .index-preview img { height: auto; }
+  .index-view { display: none; }
+  .index-open[data-preview="pointer"] { cursor: pointer; }
+  .index-open[data-preview="pointer"] > :is(.index-title, .index-category, .index-focus, svg) { opacity: 1; }
 }

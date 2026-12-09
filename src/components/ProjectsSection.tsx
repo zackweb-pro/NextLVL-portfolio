@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronDown, LayoutGrid, List, LockKeyhole } from 'lucide-react';
 import { PROJECTS, type PortfolioProject, type Project } from '../data/projectCaseStudies';
 import ProjectDetails from './ProjectDetails';
+import ProjectIndex from './ProjectIndex';
 
 const FILTERS = ['All work', 'Web applications', 'Mobile applications', 'Extensions', 'Other'];
 const FEATURED_COUNT = 3;
@@ -126,7 +127,9 @@ export default function ProjectsSection() {
         </div>
 
         <div className={`gallery-collection gallery-collection--${view} ${filter === 'All work' ? 'is-curated' : ''}`} ref={gridRef}>
-          {visibleProjects.map(project => <ProjectCard key={project.slug} project={project} onOpen={openProject} />)}
+          {view === 'index'
+            ? <ProjectIndex key={filter} projects={visibleProjects} onOpen={openProject} />
+            : visibleProjects.map(project => <ProjectCard key={project.slug} project={project} onOpen={openProject} />)}
           {projectCount === 0 && <p className="gallery-empty">No mobile projects in the gallery yet.</p>}
         </div>
 
