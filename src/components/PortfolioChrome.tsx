@@ -1,3 +1,4 @@
+import { useLanguage } from '../language';
 import { type MouseEvent, useEffect, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { FaGithub } from 'react-icons/fa6';
@@ -28,6 +29,7 @@ export function Terminal() {
 }
 
 export function HamburgerMenu() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const links = [{ label: 'Home', href: '#home' }, { label: 'Projects', href: '#projects' }, { label: 'Engineering', href: '#engineering' }, { label: 'Experience', href: '#experience' }, { label: 'Education', href: '#education' }, { label: 'Certifications', href: '#certifications' }, { label: 'Contact', href: '#contact' }];
   const navigateTo = (href: string) => (event: MouseEvent<HTMLAnchorElement>) => {
@@ -41,5 +43,5 @@ export function HamburgerMenu() {
     }
     window.history.replaceState(null, '', href);
   };
-  return <><button className={`ham-btn ${open ? 'ham-open' : ''}`} onClick={() => setOpen(value => !value)} aria-label="Toggle menu"><span className="ham-line" /><span className="ham-line" /><span className="ham-line" /></button>{open && <div className="menu-backdrop" onClick={() => setOpen(false)} />}<nav className={`glass-menu ${open ? 'glass-open' : ''}`}><div className="glass-logo"></div><ul className="glass-links">{links.map(link => <li key={link.label}><a href={link.href} className="glass-link" onClick={navigateTo(link.href)}><ChevronRight size={14} className="gl-arrow" />{link.label}</a></li>)}</ul><div className="glass-divider" />{/* Dark mode control temporarily hidden; keep available for later. */}{/* <button className="glass-theme" onClick={toggleTheme}>{theme === 'light' ? <><Moon size={15} /> Dark mode</> : <><Sun size={15} /> Light mode</>}</button> */}<div className="glass-socials"><a href="https://github.com/zackweb-pro" target="_blank" rel="noreferrer" aria-label="GitHub"><FaGithub size={18} /></a><a href="https://www.linkedin.com/in/zakaria-oumghar-gl" target="_blank" rel="noreferrer" aria-label="LinkedIn"><span>in</span></a></div></nav></>;
+  return <><button className={`ham-btn ${open ? 'ham-open' : ''}`} onClick={() => setOpen(value => !value)} aria-label={t("Toggle menu")}><span className="ham-line" /><span className="ham-line" /><span className="ham-line" /></button>{open && <div className="menu-backdrop" onClick={() => setOpen(false)} />}<nav className={`glass-menu ${open ? 'glass-open' : ''}`}><div className="glass-logo"></div><ul className="glass-links">{links.map(link => <li key={link.label}><a href={link.href} className="glass-link" onClick={navigateTo(link.href)}><ChevronRight size={14} className="gl-arrow" />{t(link.label)}</a></li>)}</ul><div className="glass-divider" />{/* Dark mode control temporarily hidden; keep available for later. */}{/* <button className="glass-theme" onClick={toggleTheme}>{theme === 'light' ? <><Moon size={15} /> Dark mode</> : <><Sun size={15} /> Light mode</>}</button> */}<div className="glass-socials"><a href="https://github.com/zackweb-pro" target="_blank" rel="noreferrer" aria-label="GitHub"><FaGithub size={18} /></a><a href="https://www.linkedin.com/in/zakaria-oumghar-gl" target="_blank" rel="noreferrer" aria-label="LinkedIn"><span>in</span></a></div></nav></>;
 }

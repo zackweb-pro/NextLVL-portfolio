@@ -9,11 +9,14 @@ import ContactSection from './ContactSection';
 import { HamburgerMenu } from './PortfolioChrome';
 import ScrollRail from './ScrollRail';
 import ThemeLamp from './ThemeLamp';
+import LanguageFlag from './LanguageFlag';
+import { useLanguage, type Language } from '../language';
 import '../styles/HeroSection.css';
 import '../styles/ProjectsSection.css';
 import '../styles/ScrollRail.css';
 
-export default function HeroSection({ theme, toggleTheme }: { theme: string; toggleTheme: () => void }) {
+export default function HeroSection({ theme, toggleTheme, changeLanguage }: { theme: string; toggleTheme: () => void; changeLanguage: (language: Language) => void }) {
+  const { t } = useLanguage();
   const heroRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -25,7 +28,7 @@ export default function HeroSection({ theme, toggleTheme }: { theme: string; tog
   }, []);
 
   return <div className="page-wrap">
-    <a className="persistent-logo" href="#home" aria-label="ZACKWEB — go to home">
+    <a className="persistent-logo" href="#home" aria-label={t('ZACKWEB — go to home', 'ZACKWEB — retour à l’accueil')}>
       <span className="persistent-logo-mark" aria-hidden="true">
         <img src="/assets/zackweb-logo.png" alt="" />
         <span className="hero-brand-proxies">
@@ -42,6 +45,7 @@ export default function HeroSection({ theme, toggleTheme }: { theme: string; tog
       </span>
     </a>
     <ThemeLamp dark={theme === 'dark'} onToggle={toggleTheme} />
+    <LanguageFlag onChange={changeLanguage} />
     <HamburgerMenu />
     <ScrollRail />
     <HomeSection heroRef={heroRef} />

@@ -1,3 +1,4 @@
+import { useLanguage } from '../language';
 import { ArrowUpRight } from 'lucide-react';
 import StickySection from './StickySection';
 import '../styles/EducationSection.css';
@@ -44,24 +45,25 @@ const distinctions = [
 ];
 
 export default function EducationSection() {
+  const { language, t } = useLanguage();
   return (
     <StickySection id="education" className="section stack-section education-section">
       <header className="education-atlas-heading">
-        <span className="sec-tag">/ Education · 2018–2026</span>
-        <h2 id="education-title" className="sec-title">Built from <em>the ground up.</em></h2>
-        <dl className="education-honors" aria-label="Academic distinctions">
+        <span className="sec-tag">{t("/ Education · 2018–2026")}</span>
+        <h2 id="education-title" className="sec-title">{t("Built from")} <em>{t("the ground up.")}</em></h2>
+        <dl className="education-honors" aria-label={t("Academic distinctions")}>
           {distinctions.map(distinction => (
             <div key={distinction.title}>
-              <dt>{distinction.title}</dt>
+              <dt>{t(distinction.title)}</dt>
               <dd className="education-honor-rank">
-                <span>{distinction.value}<sup>{distinction.ordinal}</sup></span>
-                {distinction.percentile && <span className="education-percentile">{distinction.percentile}</span>}
+                <span>{distinction.value}<sup>{language === 'fr' ? (distinction.value === '1' ? 'er' : 'e') : distinction.ordinal}</sup></span>
+                {distinction.percentile && <span className="education-percentile">{t(distinction.percentile)}</span>}
               </dd>
-              <dd className="education-honor-context">{distinction.context}</dd>
+              <dd className="education-honor-context">{t(distinction.context)}</dd>
             </div>
           ))}
         </dl>
-        <p>My path from technical sciences and preparatory classes to software engineering at ENSIAS.</p>
+        <p>{t("My path from technical sciences and preparatory classes to software engineering at ENSIAS.")}</p>
       </header>
 
       <ol className="education-atlas" aria-labelledby="education-title">
@@ -71,7 +73,7 @@ export default function EducationSection() {
               <img
                 className="education-campus-art education-campus-art--light"
                 src={`/assets/education-${school.id}.webp`}
-                alt={school.imageAlt}
+                alt={t(school.imageAlt)}
                 width="1800"
                 height="600"
                 loading="lazy"
@@ -80,7 +82,7 @@ export default function EducationSection() {
               <img
                 className="education-campus-art education-campus-art--dark"
                 src={`/assets/education-${school.id}-dark.png`}
-                alt={school.imageAlt}
+                alt={t(school.imageAlt)}
                 width="2172"
                 height="724"
                 loading="lazy"
@@ -89,23 +91,23 @@ export default function EducationSection() {
             </figure>
             <div className="education-record">
               <span className="education-leader" aria-hidden="true" />
-              <p className="education-stage">{school.stage}</p>
-              <h3>{school.name}</h3>
-              {school.institution && <p className="education-institution">{school.institution}</p>}
-              <p className="education-degree">{school.degree}</p>
+              <p className="education-stage">{t(school.stage)}</p>
+              <h3>{t(school.name)}</h3>
+              {school.institution && <p className="education-institution">{t(school.institution)}</p>}
+              <p className="education-degree">{t(school.degree)}</p>
               <p className="education-date">{school.period}</p>
               <p className="education-campus-meta">
-                <span>{school.location}</span>
-                {school.distinction && <span className="education-distinction">{school.distinction}</span>}
+                <span>{t(school.location)}</span>
+                {school.distinction && <span className="education-distinction">{t(school.distinction)}</span>}
               </p>
               <a
                 className="education-photo-credit"
                 href={school.reference}
-                aria-label={`Campus photo reference for ${school.name}`}
+                aria-label={t(`Campus photo reference for ${school.name}`, `Photo de référence du campus : ${t(school.name)}`)}
                 target="_blank"
                 rel="noreferrer"
               >
-                Photo reference <ArrowUpRight size={12} aria-hidden="true" />
+                {t("Photo reference")} <ArrowUpRight size={12} aria-hidden="true" />
               </a>
             </div>
           </li>

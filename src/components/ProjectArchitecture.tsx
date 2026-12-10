@@ -1,3 +1,4 @@
+import { useLanguage } from '../language';
 import { useEffect, useId, useRef, useState, type PointerEvent, type CSSProperties } from 'react';
 import { Cloud, Database, Grip, Layers3, Maximize2, Minimize2, Minus, Monitor, Plus, Server } from 'lucide-react';
 import type { ArchitectureEdge, ArchitectureNode, Project } from '../data/projectCaseStudies';
@@ -33,6 +34,7 @@ function connectionPath(from: ArchitectureNode, to: ArchitectureNode) {
 }
 
 export default function ProjectArchitecture({ project }: { project: Project }) {
+  const { t } = useLanguage();
   const { architecture } = project;
   const [selectedId, setSelectedId] = useState(architecture.nodes[0].id);
   const [zoom, setZoom] = useState(1);
@@ -89,36 +91,36 @@ export default function ProjectArchitecture({ project }: { project: Project }) {
   };
 
   function edgeTitle(edge: ArchitectureEdge) {
-    return `${lookup.get(edge.from)?.label} → ${lookup.get(edge.to)?.label}: ${edge.label}`;
+    return `${t(lookup.get(edge.from)?.label ?? '')} → ${t(lookup.get(edge.to)?.label ?? '')}: ${t(edge.label)}`;
   }
 
   return (
     <div className={`case-architecture ${expanded ? 'is-expanded' : ''}`} onKeyDown={event => { if (expanded && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setExpanded(false); } }}>
       <div className="architecture-toolbar">
-        <div className="architecture-identity"><Layers3 size={22} strokeWidth={1.3} /><div><span>Under the surface</span><strong>{project.title.split(' / ')[0]}</strong></div></div>
+        <div className="architecture-identity"><Layers3 size={22} strokeWidth={1.3} /><div><span>{t("Under the surface")}</span><strong>{project.title.split(' / ')[0]}</strong></div></div>
         <div className="architecture-controls">
-        <div className="architecture-mode" aria-label="Architecture view">
-          <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>Map</button>
-          <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>Components</button>
+        <div className="architecture-mode" aria-label={t("Architecture view")}>
+          <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>{t("Map")}</button>
+          <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>{t("Components")}</button>
         </div>
         {view === 'map' && <div className="architecture-zoom">
-          <button type="button" aria-label="Zoom out" disabled={scale <= 0.4} onClick={() => changeZoom(-0.15)}><Minus size={16} /></button>
+          <button type="button" aria-label={t("Zoom out")} disabled={scale <= 0.4} onClick={() => changeZoom(-0.15)}><Minus size={16} /></button>
           <span>{Math.round(scale * 100)}%</span>
-          <button type="button" aria-label="Zoom in" disabled={scale >= 1.75} onClick={() => changeZoom(0.15)}><Plus size={16} /></button>
-          <button className="architecture-fit" type="button" aria-label="Fit diagram to view" onClick={() => { setFitted(true); canvasRef.current?.scrollTo({ left: 0, top: 0 }); }}>Fit</button>
+          <button type="button" aria-label={t("Zoom in")} disabled={scale >= 1.75} onClick={() => changeZoom(0.15)}><Plus size={16} /></button>
+          <button className="architecture-fit" type="button" aria-label={t("Fit diagram to view")} onClick={() => { setFitted(true); canvasRef.current?.scrollTo({ left: 0, top: 0 }); }}>{t("Fit")}</button>
         </div>}
-        <button className="architecture-expand" type="button" aria-label={expanded ? 'Collapse architecture' : 'Expand architecture'} aria-pressed={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
+        <button className="architecture-expand" type="button" aria-label={t(expanded ? 'Collapse architecture' : 'Expand architecture')} aria-pressed={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
         </div>
       </div>
 
-      {view === 'map' ? <div className={`architecture-canvas ${dragging ? 'is-panning' : ''}`} ref={canvasRef} onPointerDown={startPan} onPointerMove={movePan} onPointerUp={stopPan} onPointerCancel={stopPan} onScroll={() => { const canvas = canvasRef.current; if (canvas) setScrollProgress(canvas.scrollLeft / Math.max(1, canvas.scrollWidth - canvas.clientWidth) * 100); }} tabIndex={0} role="region" aria-label="Interactive architecture map. Drag to pan, or select a component to explore its connections.">
-        <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} style={{ width: `${mapWidth}px` }} role="group" aria-label={`${project.title} architecture`}>
+      {view === 'map' ? <div className={`architecture-canvas ${dragging ? 'is-panning' : ''}`} ref={canvasRef} onPointerDown={startPan} onPointerMove={movePan} onPointerUp={stopPan} onPointerCancel={stopPan} onScroll={() => { const canvas = canvasRef.current; if (canvas) setScrollProgress(canvas.scrollLeft / Math.max(1, canvas.scrollWidth - canvas.clientWidth) * 100); }} tabIndex={0} role="region" aria-label={t("Interactive architecture map. Drag to pan, or select a component to explore its connections.")}>
+        <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} style={{ width: `${mapWidth}px` }} role="group" aria-label={t(`${project.title} architecture`, `Architecture de ${t(project.title)}`)}>
           <defs>
             <marker id={markerId} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L7 4 L1 7" fill="none" stroke="currentColor" strokeWidth="1.2" /></marker>
             <filter id={`${markerId}-shadow`} x="-15%" y="-20%" width="130%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="5" floodColor="#4e3920" floodOpacity="0.065" /></filter>
           </defs>
           {architecture.lanes.map((lane, index) => <g key={lane} className="architecture-lane">
-            <text x={32 + index * 322} y="38">{lane}</text>
+            <text x={32 + index * 322} y="38">{t(lane)}</text>
             <line x1={32 + index * 322} y1="55" x2={300 + index * 322} y2="55" />
           </g>)}
           {architecture.edges.map((edge, index) => {
@@ -131,27 +133,27 @@ export default function ProjectArchitecture({ project }: { project: Project }) {
           {architecture.nodes.map(node => {
             const { x, y } = point(node);
             const Icon = icons[node.kind];
-            return <g key={node.id} transform={`translate(${x},${y})`} className={`architecture-node ${node.id === selectedId ? 'is-selected' : ''} ${related.has(node.id) ? 'is-related' : ''} ${node.kind === 'external' ? 'is-external' : ''}`} role="button" tabIndex={0} aria-label={`${node.label}. ${node.technology}`} aria-pressed={node.id === selectedId} aria-controls={inspectorId} onClick={() => setSelectedId(node.id)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedId(node.id); } }}>
+            return <g key={node.id} transform={`translate(${x},${y})`} className={`architecture-node ${node.id === selectedId ? 'is-selected' : ''} ${related.has(node.id) ? 'is-related' : ''} ${node.kind === 'external' ? 'is-external' : ''}`} role="button" tabIndex={0} aria-label={`${t(node.label)}. ${t(node.technology)}`} aria-pressed={node.id === selectedId} aria-controls={inspectorId} onClick={() => setSelectedId(node.id)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedId(node.id); } }}>
               <rect width={NODE_WIDTH} height={NODE_HEIGHT} rx="14" filter={`url(#${markerId}-shadow)`} />
               <rect className="architecture-icon-bg" x="18" y="16" width="34" height="34" rx="10" />
               <Icon x={26} y={24} width={18} height={18} strokeWidth={1.4} />
-              <text className="architecture-node-kind" x="250" y="36" textAnchor="end">{kinds[node.kind]}</text>
-              <text className="architecture-node-title" x="18" y="76">{node.label}</text>
-              <text className="architecture-node-tech" x="18" y="102">{node.technology}</text>
+              <text className="architecture-node-kind" x="250" y="36" textAnchor="end">{t(kinds[node.kind])}</text>
+              <text className="architecture-node-title" x="18" y="76">{t(node.label)}</text>
+              <text className="architecture-node-tech" x="18" y="102">{t(node.technology)}</text>
             </g>;
           })}
         </svg>
       </div> : <div className="architecture-component-list">
         {architecture.nodes.map(node => {
           const Icon = icons[node.kind];
-          return <button type="button" key={node.id} className={node.id === selectedId ? 'is-selected' : ''} onClick={() => setSelectedId(node.id)} aria-pressed={node.id === selectedId}><Icon size={19} /><span><strong>{node.label}</strong><small>{node.technology}</small></span></button>;
+          return <button type="button" key={node.id} className={node.id === selectedId ? 'is-selected' : ''} onClick={() => setSelectedId(node.id)} aria-pressed={node.id === selectedId}><Icon size={19} /><span><strong>{t(node.label)}</strong><small>{t(node.technology)}</small></span></button>;
         })}
       </div>}
 
-      {view === 'map' && <div className={`architecture-panbar ${hasOverflow ? '' : 'is-fitted'}`}><span><Grip size={15} /> {hasOverflow ? 'Drag to explore' : 'The complete system'}</span><input type="range" min="0" max="100" step="0.1" value={hasOverflow ? scrollProgress : 0} disabled={!hasOverflow} aria-label="Horizontal diagram position" style={{ '--pan-thumb': `${Math.max(12, Math.min(100, canvasWidth / mapWidth * 100))}%` } as CSSProperties} onChange={event => { const canvas = canvasRef.current; if (canvas) canvas.scrollLeft = Number(event.target.value) / 100 * (canvas.scrollWidth - canvas.clientWidth); }} /><span className="architecture-legend"><i /> Request / data <i className="is-dashed" /> Async / external</span></div>}
+      {view === 'map' && <div className={`architecture-panbar ${hasOverflow ? '' : 'is-fitted'}`}><span><Grip size={15} /> {t(hasOverflow ? 'Drag to explore' : 'The complete system')}</span><input type="range" min="0" max="100" step="0.1" value={hasOverflow ? scrollProgress : 0} disabled={!hasOverflow} aria-label={t("Horizontal diagram position")} style={{ '--pan-thumb': `${Math.max(12, Math.min(100, canvasWidth / mapWidth * 100))}%` } as CSSProperties} onChange={event => { const canvas = canvasRef.current; if (canvas) canvas.scrollLeft = Number(event.target.value) / 100 * (canvas.scrollWidth - canvas.clientWidth); }} /><span className="architecture-legend"><i /> {t("Request / data")} <i className="is-dashed" /> {t("Async / external")}</span></div>}
       <div className="architecture-inspector" id={inspectorId} aria-live="polite" aria-atomic="true">
-        <div><span className="architecture-inspector-label">Explore the component</span><h4>{selected.label}</h4><span className="architecture-inspector-tech">{selected.technology}</span></div>
-        <div><p>{selected.detail}</p>{connected.length > 0 && <ul>{connected.map((edge, index) => { const other = lookup.get(edge.from === selected.id ? edge.to : edge.from); return <li key={index}><button type="button" onClick={() => other && setSelectedId(other.id)}><span>{edge.label}</span>{other?.label}</button></li>; })}</ul>}</div>
+        <div><span className="architecture-inspector-label">{t("Explore the component")}</span><h4>{t(selected.label)}</h4><span className="architecture-inspector-tech">{t(selected.technology)}</span></div>
+        <div><p>{t(selected.detail)}</p>{connected.length > 0 && <ul>{connected.map((edge, index) => { const other = lookup.get(edge.from === selected.id ? edge.to : edge.from); return <li key={index}><button type="button" onClick={() => other && setSelectedId(other.id)}><span>{t(edge.label)}</span>{other && t(other.label)}</button></li>; })}</ul>}</div>
       </div>
     </div>
   );

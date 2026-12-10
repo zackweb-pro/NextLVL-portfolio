@@ -1,3 +1,4 @@
+import { useLanguage } from '../language';
 import type { RefObject } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import '../styles/HeroSection.css';
@@ -14,16 +15,17 @@ const tech = [
 ];
 
 export default function HomeSection({ heroRef }: HomeSectionProps) {
+  const { t } = useLanguage();
   return (
     <section className="hero reference-hero stack-hero" id="home" ref={heroRef}>
-      <nav className="hero-top-nav" aria-label="Primary navigation">
-        <a className="is-active" href="#home" aria-current="page">Home</a>
-        <a href="#projects">Projects</a>
-        <a href="#engineering">Engineering</a>
-        <a href="#experience">Experience</a>
-        <a href="#education">Education</a>
+      <nav className="hero-top-nav" aria-label={t("Primary navigation")}>
+        <a className="is-active" href="#home" aria-current="page">{t("Home")}</a>
+        <a href="#projects">{t("Projects")}</a>
+        <a href="#engineering">{t("Engineering")}</a>
+        <a href="#experience">{t("Experience")}</a>
+        <a href="#education">{t("Education")}</a>
         <a href="#certifications">Certifications</a>
-        <a href="#contact">Contact</a>
+        <a href="#contact">{t("Contact")}</a>
       </nav>
 
       <div className="reference-grid" aria-hidden="true" />
@@ -33,30 +35,30 @@ export default function HomeSection({ heroRef }: HomeSectionProps) {
         <div className="hero-left">
           <div className="reference-copy">
             <div className="reference-kicker">
-              <span className="kicker-pulse" /> Delivery software engineer
+              <span className="kicker-pulse" /> {t("Delivery software engineer")}
             </div>
             <h1>
-              Building digital<br />
-              <em>experiences</em><br />
-              that make you<br />
-              go woooow!
+              {t("Building digital")}<br />
+              <em>{t("experiences")}</em><br />
+              {t("that make you")}<br />
+              {t("go woooow!")}
             </h1>
             <p>
-              Specialized in high-performance web systems, resilient APIs,<br className="desktop-break" />
-              and crafted user interfaces that leave a lasting impression.
+              {t("Specialized in high-performance web systems, resilient APIs,")}<br className="desktop-break" />
+              {' '}{t("and crafted user interfaces that leave a lasting impression.")}
             </p>
             <div className="reference-actions">
               <a className="reference-primary" href="#projects">
-                View work <ArrowUpRight size={15} />
+                {t("View work")} <ArrowUpRight size={15} />
               </a>
               <a className="reference-secondary" href="#contact">
-                Let's talk <ArrowUpRight size={15} />
+                {t("Let's talk")} <ArrowUpRight size={15} />
               </a>
             </div>
           </div>
 
           <div className="tech-dock-wrapper">
-            <div className="tech-dock-label">Tech stack &amp; core tooling</div>
+            <div className="tech-dock-label">{t("Tech stack & core tooling")}</div>
             <div className="tech-dock">
               {tech.map(({ src, label, cat }) => (
                 <div className="dock-item" key={label}>
@@ -80,7 +82,7 @@ export default function HomeSection({ heroRef }: HomeSectionProps) {
 
             <div className="portrait-note" aria-hidden="true">
               <span>ENSIAS</span>
-              <em>Graduate</em>
+              <em>{t("Graduate")}</em>
               <small>2026</small>
             </div>
 
@@ -88,7 +90,7 @@ export default function HomeSection({ heroRef }: HomeSectionProps) {
               <div className="portrait-image-shell">
                 <img
                   src="/assets/IMG_4640.JPG"
-                  alt="Zakaria Oumghar wearing his graduation gown"
+                  alt={t("Zakaria Oumghar wearing his graduation gown")}
                   className="portrait-img"
                 />
               </div>

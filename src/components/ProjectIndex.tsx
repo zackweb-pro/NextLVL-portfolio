@@ -1,3 +1,4 @@
+import { useLanguage } from '../language';
 import { type PointerEvent } from 'react';
 import { ArrowUpRight, LockKeyhole } from 'lucide-react';
 import type { PortfolioProject, Project } from '../data/projectCaseStudies';
@@ -17,21 +18,22 @@ function positionPreview(event: PointerEvent<HTMLButtonElement>) {
 }
 
 export default function ProjectIndex({ projects, onOpen }: { projects: PortfolioProject[]; onOpen: (project: Project) => void }) {
+  const { t } = useLanguage();
   if (!projects.length) return null;
   return (
     <div className="project-index">
-      <div className="index-head" aria-hidden="true"><span>Project</span><span>Category</span><span>Project focus</span></div>
+      <div className="index-head" aria-hidden="true"><span>{t("Project")}</span><span>{t("Category")}</span><span>{t("Project focus")}</span></div>
       <ul className="index-list">
         {projects.map(project => {
           const columns = <>
-            <span className="index-title">{project.title}</span>
-            <span className="index-category">{project.confidential ? 'Private project' : project.categories.join(' / ')}</span>
-            <span className="index-focus">{project.tag}</span>
+            <span className="index-title">{t(project.title)}</span>
+            <span className="index-category">{project.confidential ? t('Private project') : project.categories.map(category => t(category)).join(' / ')}</span>
+            <span className="index-focus">{t(project.tag)}</span>
           </>;
           return <li key={project.slug}>
             {project.confidential
-              ? <div className="index-row index-private">{columns}<LockKeyhole size={17} aria-label="Confidential" /></div>
-              : <button type="button" className="index-row index-open" aria-label={`View project: ${project.title}`} aria-haspopup="dialog"
+              ? <div className="index-row index-private">{columns}<LockKeyhole size={17} aria-label={t("Confidential")} /></div>
+              : <button type="button" className="index-row index-open" aria-label={t(`View project: ${project.title}`, `Voir le projet ${t(project.title)}`)} aria-haspopup="dialog"
                   onPointerEnter={positionPreview} onPointerMove={positionPreview}
                   onPointerLeave={event => { delete event.currentTarget.dataset.preview; }}
                   onKeyDown={event => { if (event.key === 'Escape') event.currentTarget.dataset.preview = 'dismissed'; }}
@@ -40,7 +42,7 @@ export default function ProjectIndex({ projects, onOpen }: { projects: Portfolio
                   {columns}<ArrowUpRight size={19} strokeWidth={1.4} aria-hidden="true" />
                   <span className="index-preview" aria-hidden="true">
                     <img src={project.image} alt="" loading="lazy" decoding="async" />
-                    <span className="index-view">View</span>
+                    <span className="index-view">{t("View")}</span>
                   </span>
                 </button>}
           </li>;

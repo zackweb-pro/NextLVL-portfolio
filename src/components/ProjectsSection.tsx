@@ -1,3 +1,4 @@
+import { useLanguage } from '../language';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronDown, LayoutGrid, List, LockKeyhole } from 'lucide-react';
 import { PROJECTS, type PortfolioProject, type Project } from '../data/projectCaseStudies';
@@ -25,6 +26,7 @@ const orderedProjects = [
 const caseStudies = PROJECTS.filter((project): project is Project => !project.confidential);
 
 export default function ProjectsSection() {
+  const { t } = useLanguage();
   const gridRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState('All work');
   const [view, setView] = useState(initialView);
@@ -115,34 +117,34 @@ export default function ProjectsSection() {
     <div className="projects-scroll-shell" id="projects">
       <section className="projects-section" aria-labelledby="projects-title">
         <header className="projects-head">
-          <span className="sec-tag">/ Selected work · 2024–26</span>
-          <h2 className="sec-title" id="projects-title">Project <em>{view}.</em></h2>
+          <span className="sec-tag">{t("/ Selected work · 2024–26")}</span>
+          <h2 className="sec-title" id="projects-title">{t('Project', 'Projets')} <em>{view === 'gallery' ? t('gallery', 'en galerie') : t('index', 'en index')}.</em></h2>
         </header>
 
         <div className="projects-toolbar">
-          <div className="gallery-views" role="group" aria-label="Project display">
+          <div className="gallery-views" role="group" aria-label={t("Project display")}>
             <button type="button" aria-pressed={view === 'gallery'} onClick={() => selectView('gallery')}>
-              <LayoutGrid size={15} aria-hidden="true" /> Gallery
+              <LayoutGrid size={15} aria-hidden="true" /> {t("Gallery")}
             </button>
             <button type="button" aria-pressed={view === 'index'} onClick={() => selectView('index')}>
               <List size={17} aria-hidden="true" /> Index
             </button>
           </div>
           <div className="gallery-filter">
-            <select aria-label="Project category" value={filter} onChange={event => {
+            <select aria-label={t("Project category")} value={filter} onChange={event => {
               setFilter(event.target.value);
               setShowAll(false);
             }}>
               {FILTERS.map(category => {
                 const count = category === 'All work' ? PROJECTS.length : PROJECTS.filter(p => p.categories.includes(category)).length;
-                return <option key={category} value={category}>{category} ({count})</option>;
+                return <option key={category} value={category}>{t(category)} ({count})</option>;
               })}
             </select>
             <ChevronDown size={14} aria-hidden="true" />
           </div>
         </div>
 
-        {projectCount === 0 && <p className="projects-empty">No projects in this category yet.</p>}
+        {projectCount === 0 && <p className="projects-empty">{t("No projects in this category yet.")}</p>}
         {projectCount > 0 && (view === 'index'
           ? <ProjectIndex key={filter} projects={filteredProjects} onOpen={openProject} />
           : <div className={`gallery-collection--gallery ${filter === 'All work' ? 'is-curated' : ''}`} ref={gridRef}>
@@ -152,10 +154,10 @@ export default function ProjectsSection() {
         <footer className="projects-actions">
           {view === 'gallery' && projectCount > FEATURED_COUNT && !showAll && (
             <button className="projects-more-card" type="button" onClick={revealAllProjects}>
-              View all {projectCount} projects <ArrowRight size={16} aria-hidden="true" />
+              {t(`View all ${projectCount} projects`, `Voir les ${projectCount} projets`)} <ArrowRight size={16} aria-hidden="true" />
             </button>
           )}
-          <a href="https://github.com/zackweb-pro" target="_blank" rel="noreferrer">More on GitHub <ArrowUpRight size={15} /></a>
+          <a href="https://github.com/zackweb-pro" target="_blank" rel="noreferrer">{t("More on GitHub")} <ArrowUpRight size={15} /></a>
         </footer>
       </section>
       {selectedProject && <ProjectDetails project={selectedProject} nextProject={nextProject} onClose={closeProject} onNext={openNextProject} />}
@@ -164,6 +166,7 @@ export default function ProjectsSection() {
 }
 
 function ProjectCard({ project, onOpen }: { project: PortfolioProject; onOpen: (project: Project) => void }) {
+  const { t } = useLanguage();
   return (
     <article className={`proj-card ${project.confidential ? 'gallery-private' : 'gallery-screen'}`}>
       <div className="gallery-art" aria-hidden="true">
@@ -172,13 +175,13 @@ function ProjectCard({ project, onOpen }: { project: PortfolioProject; onOpen: (
           : <img src={project.image} alt="" loading="lazy" decoding="async" />}
       </div>
       <div className="gallery-caption">
-        <p className="gallery-category">{project.confidential ? 'Private project' : project.tag}</p>
-        <h3 tabIndex={-1}>{project.title}</h3>
+        <p className="gallery-category">{t(project.confidential ? 'Private project' : project.tag)}</p>
+        <h3 tabIndex={-1}>{t(project.title)}</h3>
         {project.confidential
-          ? <span className="confidential-status"><LockKeyhole size={13} aria-hidden="true" /> Confidential</span>
+          ? <span className="confidential-status"><LockKeyhole size={13} aria-hidden="true" /> {t('Confidential')}</span>
           : <>
               <p className="gallery-stack">{project.stack.slice(0, 3).join(' · ')}</p>
-              <button className="project-case-open" type="button" onClick={() => onOpen(project)} aria-label={`Explore project: ${project.title}`} aria-haspopup="dialog">
+              <button className="project-case-open" type="button" onClick={() => onOpen(project)} aria-label={t(`Explore project: ${project.title}`, `Voir le projet ${t(project.title)}`)} aria-haspopup="dialog">
                 <ArrowUpRight size={23} strokeWidth={1.5} aria-hidden="true" />
               </button>
             </>}

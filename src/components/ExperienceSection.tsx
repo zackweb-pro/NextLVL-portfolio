@@ -1,3 +1,4 @@
+import { useLanguage } from '../language';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowUpRight, LockKeyhole } from 'lucide-react';
 import StickySection from './StickySection';
@@ -68,6 +69,7 @@ const experiences: Experience[] = [
 ];
 
 export default function ExperienceSection() {
+  const { t } = useLanguage();
   const [selected, setSelected] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -91,10 +93,10 @@ export default function ExperienceSection() {
     <StickySection id="experience" className="section stack-section experience-section">
       <div className="evolution-heading">
         <div>
-          <span className="sec-tag">/ Professional journey · 2024–26</span>
-          <h2 className="sec-title" id="evolution-heading">The world I <em>built.</em></h2>
+          <span className="sec-tag">{t("/ Professional journey · 2024–26")}</span>
+          <h2 className="sec-title" id="evolution-heading">{t("The world I")} <em>{t("built.")}</em></h2>
         </div>
-        <p>From building full-stack applications to designing and deploying distributed services.</p>
+        <p>{t("From building full-stack applications to designing and deploying distributed services.")}</p>
       </div>
 
       <div className="evolution-timeline" role="tablist" aria-labelledby="evolution-heading">
@@ -117,8 +119,8 @@ export default function ExperienceSection() {
               <span className="evolution-pin" aria-hidden="true" />
               <span className="evolution-note">
                 <span className="evolution-year">{year}</span>
-                <span className="evolution-chapter">{chapter}</span>
-                <span className="evolution-company">{confidential && <LockKeyhole size={13} role="img" aria-label="Confidential" />}{shortCompany ?? company}</span>
+                <span className="evolution-chapter">{t(chapter)}</span>
+                <span className="evolution-company">{confidential && <LockKeyhole size={13} role="img" aria-label={t('Confidential')} />}{shortCompany ?? company}</span>
               </span>
             </button>
           ))}
@@ -138,28 +140,28 @@ export default function ExperienceSection() {
           {selected === index && (
             <div className="evolution-panel-content">
               <div className="evolution-panel-copy">
-                <p className="evolution-period">{experience.period}{experience.location && ` · ${experience.location}`}</p>
+                <p className="evolution-period">{t(experience.period)}{experience.location && ` · ${t(experience.location)}`}</p>
                 <h3>{experience.company}</h3>
-                <p className="evolution-role">{experience.role}</p>
-                <p className="evolution-summary">{experience.summary}</p>
-                {experience.details && <ul className="evolution-contributions">{experience.details.map(detail => <li key={detail}>{detail}</li>)}</ul>}
-                {experience.skills && <ul className="evolution-skills" aria-label="Technologies used">{experience.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>}
+                <p className="evolution-role">{t(experience.role)}</p>
+                <p className="evolution-summary">{t(experience.summary)}</p>
+                {experience.details && <ul className="evolution-contributions">{experience.details.map(detail => <li key={detail}>{t(detail)}</li>)}</ul>}
+                {experience.skills && <ul className="evolution-skills" aria-label={t("Technologies used")}>{experience.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>}
               </div>
 
               {experience.image && (
                 <figure className="evolution-preview">
-                  <div className="evolution-print"><img src={experience.image} alt={`${experience.company} project interface`} loading="lazy" /></div>
-                  <figcaption><a href={`#project/${experience.id}`}>Explore the project <ArrowUpRight size={17} aria-hidden="true" /></a></figcaption>
+                  <div className="evolution-print"><img src={experience.image} alt={t(`${experience.company} project interface`, `Interface du projet de ${experience.company}`)} loading="lazy" /></div>
+                  <figcaption><a href={`#project/${experience.id}`}>{t("Explore the project")} <ArrowUpRight size={17} aria-hidden="true" /></a></figcaption>
                 </figure>
               )}
 
-              {experience.confidential && <div className="evolution-private"><LockKeyhole size={24} strokeWidth={1.4} aria-hidden="true" />Confidential</div>}
+              {experience.confidential && <div className="evolution-private"><LockKeyhole size={24} strokeWidth={1.4} aria-hidden="true" />{t("Confidential")}</div>}
             </div>
           )}
         </div>
       ))}
 
-      <a className="evolution-link" href="https://www.linkedin.com/in/zakaria-oumghar-gl" target="_blank" rel="noreferrer">View full experience on LinkedIn <ArrowUpRight size={15} aria-hidden="true" /></a>
+      <a className="evolution-link" href="https://www.linkedin.com/in/zakaria-oumghar-gl" target="_blank" rel="noreferrer">{t("View full experience on LinkedIn")} <ArrowUpRight size={15} aria-hidden="true" /></a>
     </StickySection>
   );
 }

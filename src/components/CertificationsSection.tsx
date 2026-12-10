@@ -1,3 +1,4 @@
+import { useLanguage } from '../language';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Award, CalendarDays, Clock3, Maximize2, X } from 'lucide-react';
 import StickySection from './StickySection';
@@ -74,6 +75,7 @@ const certifications: Certificate[] = [
 ];
 
 export default function CertificationsSection() {
+  const { t } = useLanguage();
   const [category, setCategory] = useState<Category>('All');
   const [selected, setSelected] = useState(0);
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -85,6 +87,7 @@ export default function CertificationsSection() {
   const credential = visible[selected];
   const original = CERTIFICATE_PATH + credential.file;
   const [width, height] = credential.size;
+  const documentLabel = t(`${credential.title} certificate from ${credential.issuer}`, `Certificat ${t(credential.title)} délivré par ${credential.issuer}`);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -127,67 +130,67 @@ export default function CertificationsSection() {
     <StickySection id="certifications" className="section stack-section certifications-section">
       <header className="credentials-heading">
         <span className="sec-tag">/ Certifications</span>
-        <h2 className="sec-title" id="credentials-title">Proof of <em>practice.</em></h2>
+        <h2 className="sec-title" id="credentials-title">{t("Proof of")} <em>{t("practice.")}</em></h2>
       </header>
 
       <div className="credential-gallery">
-        <div className="credential-filters" role="group" aria-label="Filter certificates">
+        <div className="credential-filters" role="group" aria-label={t("Filter certificates")}>
           {categories.map(item => (
             <button key={item} type="button" aria-pressed={item === category} onClick={() => {
               if (item === category) return;
               setCategory(item);
               setSelected(0);
             }}>
-              {item} <span>{item === 'All' ? certifications.length : certifications.filter(entry => entry.category === item).length}</span>
+              {t(item)} <span>{item === 'All' ? certifications.length : certifications.filter(entry => entry.category === item).length}</span>
             </button>
           ))}
         </div>
 
         <div className="credential-stage">
-          <button className="credential-artwork" type="button" aria-label={`Enlarge ${credential.title}`} aria-haspopup="dialog" onClick={event => openCertificate(event.currentTarget)}>
+          <button className="credential-artwork" type="button" aria-label={t(`Enlarge ${credential.title}`, `Agrandir le certificat ${t(credential.title)}`)} aria-haspopup="dialog" onClick={event => openCertificate(event.currentTarget)}>
             <span className="credential-mat" style={{ '--certificate-ratio': width / height } as CSSProperties}>
-              <img key={original} src={original} width={width} height={height} alt={`${credential.title} certificate from ${credential.issuer}`} loading="lazy" decoding="async" />
+              <img key={original} src={original} width={width} height={height} alt={documentLabel} loading="lazy" decoding="async" />
               <span className="credential-ribbon" aria-hidden="true"><Award strokeWidth={1.25} /></span>
             </span>
           </button>
           <div className="credential-information">
             <div className="credential-metadata" aria-live="polite" aria-atomic="true">
-              <p className="credential-category">{topicLabels[credential.category]}</p>
-              <h3>{credential.title}</h3>
+              <p className="credential-category">{t(topicLabels[credential.category])}</p>
+              <h3>{t(credential.title)}</h3>
               <p className="credential-issuer">{credential.issuer}</p>
               {credential.completion && (
                 <dl className="credential-facts">
                   <div>
                     <CalendarDays size={19} strokeWidth={1.35} aria-hidden="true" />
-                    <dt>Completed</dt>
-                    <dd><time dateTime={credential.completion.date}>{credential.completion.label}</time></dd>
+                    <dt>{t("Completed")}</dt>
+                    <dd><time dateTime={credential.completion.date}>{t(credential.completion.label)}</time></dd>
                   </div>
                   <div>
                     <Clock3 size={19} strokeWidth={1.35} aria-hidden="true" />
-                    <dt>Effort</dt>
-                    <dd>{credential.completion.effort}</dd>
+                    <dt>{t("Effort")}</dt>
+                    <dd>{t(credential.completion.effort)}</dd>
                   </div>
                 </dl>
               )}
-              <p className="credential-description">{credential.description}</p>
+              <p className="credential-description">{t(credential.description)}</p>
             </div>
             <div className="credential-controls">
               <button className="credential-full" type="button" aria-haspopup="dialog" onClick={event => openCertificate(event.currentTarget)}>
-                View certificate <Maximize2 size={15} aria-hidden="true" />
+                {t("View certificate")} <Maximize2 size={15} aria-hidden="true" />
               </button>
-              <div className="credential-traverse" role="group" aria-label="Browse certificates">
-                <button type="button" disabled={visible.length === 1} aria-label="Previous certificate" onClick={() => stepCertificate(-1)}><ArrowLeft size={17} aria-hidden="true" /></button>
+              <div className="credential-traverse" role="group" aria-label={t("Browse certificates")}>
+                <button type="button" disabled={visible.length === 1} aria-label={t("Previous certificate")} onClick={() => stepCertificate(-1)}><ArrowLeft size={17} aria-hidden="true" /></button>
                 <span aria-live="polite">{selected + 1} / {visible.length}</span>
-                <button type="button" disabled={visible.length === 1} aria-label="Next certificate" onClick={() => stepCertificate(1)}><ArrowRight size={17} aria-hidden="true" /></button>
+                <button type="button" disabled={visible.length === 1} aria-label={t("Next certificate")} onClick={() => stepCertificate(1)}><ArrowRight size={17} aria-hidden="true" /></button>
               </div>
             </div>
           </div>
         </div>
 
-        <ul className="credential-thumbnails" aria-label="Choose a certificate" ref={stripRef}>
+        <ul className="credential-thumbnails" aria-label={t("Choose a certificate")} ref={stripRef}>
           {visible.map((item, index) => (
             <li key={item.file}>
-              <button type="button" aria-label={item.title} aria-pressed={index === selected} onClick={() => setSelected(index)}>
+              <button type="button" aria-label={t(item.title)} aria-pressed={index === selected} onClick={() => setSelected(index)}>
                 <img src={`${CERTIFICATE_PATH}previews/${item.file.replace(/\.(png|jpg)$/, '.webp')}`} alt="" loading="lazy" decoding="async" />
               </button>
             </li>
@@ -196,7 +199,7 @@ export default function CertificationsSection() {
       </div>
 
       <a className="credentials-more" href="https://www.linkedin.com/in/zakaria-oumghar-gl" target="_blank" rel="noreferrer">
-        More credentials on LinkedIn <ArrowUpRight size={14} aria-hidden="true" />
+        {t("More credentials on LinkedIn")} <ArrowUpRight size={14} aria-hidden="true" />
       </a>
 
       <dialog
@@ -218,27 +221,27 @@ export default function CertificationsSection() {
             <header className="credential-viewer-header">
               <div>
                 <p>{credential.issuer}</p>
-                <h3 id="credential-viewer-title">{credential.title}</h3>
+                <h3 id="credential-viewer-title">{t(credential.title)}</h3>
               </div>
-              <button type="button" aria-label="Close certificate" onClick={() => dialogRef.current?.close()}>
+              <button type="button" aria-label={t("Close certificate")} onClick={() => dialogRef.current?.close()}>
                 <X size={22} aria-hidden="true" />
               </button>
             </header>
             <div className="credential-document">
-              <img src={original} alt={`${credential.title} certificate from ${credential.issuer}`} />
+              <img src={original} alt={documentLabel} />
             </div>
             <footer className="credential-viewer-actions">
               <div className="credential-viewer-nav">
-                <button type="button" disabled={visible.length === 1} aria-label="Previous certificate" onClick={() => stepCertificate(-1)}>
+                <button type="button" disabled={visible.length === 1} aria-label={t("Previous certificate")} onClick={() => stepCertificate(-1)}>
                   <ArrowLeft size={18} aria-hidden="true" />
                 </button>
                 <span aria-live="polite">{selected + 1} / {visible.length}</span>
-                <button type="button" disabled={visible.length === 1} aria-label="Next certificate" onClick={() => stepCertificate(1)}>
+                <button type="button" disabled={visible.length === 1} aria-label={t("Next certificate")} onClick={() => stepCertificate(1)}>
                   <ArrowRight size={18} aria-hidden="true" />
                 </button>
               </div>
               <a href={original} target="_blank" rel="noreferrer">
-                View original <ArrowUpRight size={15} aria-hidden="true" />
+                {t("View original")} <ArrowUpRight size={15} aria-hidden="true" />
               </a>
             </footer>
           </div>

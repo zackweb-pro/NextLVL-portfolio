@@ -1,3 +1,4 @@
+import { useLanguage } from '../language';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LottieLight } from 'lottie-react';
 import '../styles/LoadingScreen.css';
@@ -7,6 +8,7 @@ type LoadingScreenProps = { onComplete: () => void };
 const ANIMATION_PATH = '/assets/logo-animation/zackweb-animation.json';
 
 const LoadingScreen = ({ onComplete }: LoadingScreenProps) => {
+  const { t } = useLanguage();
   const [isExiting, setIsExiting] = useState(false);
   const hasCompleted = useRef(false);
   const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -38,7 +40,7 @@ const LoadingScreen = ({ onComplete }: LoadingScreenProps) => {
     <div
       className={`loader-container ${isExiting ? 'exit-active' : ''}`}
       role="status"
-      aria-label="Loading Zackweb portfolio"
+      aria-label={t('Loading Zackweb portfolio')}
     >
       <svg className="loader-filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
         <defs>
@@ -65,7 +67,7 @@ const LoadingScreen = ({ onComplete }: LoadingScreenProps) => {
         />
         <div className="watermark-cover" aria-hidden="true" />
       </div>
-      <span className="loader-label">Loading portfolio</span>
+      <span className="loader-label">{t('Loading portfolio')}</span>
     </div>
   );
 };

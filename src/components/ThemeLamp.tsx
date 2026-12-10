@@ -1,3 +1,4 @@
+import { useLanguage } from '../language';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import LampRepairScene from './LampRepairScene';
 import { preloadElectrician, type RepairPhase } from './lampElectrician';
@@ -68,6 +69,7 @@ function stepCord(joints: Joint[], target: Point | null, length: number) {
 }
 
 export default function ThemeLamp({ dark, onToggle }: { dark: boolean; onToggle: () => void }) {
+  const { t } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const handleRef = useRef<HTMLButtonElement>(null);
   const hintRef = useRef<HTMLSpanElement>(null);
@@ -228,7 +230,7 @@ export default function ThemeLamp({ dark, onToggle }: { dark: boolean; onToggle:
         <button
           type="button"
           className="theme-lamp-fixture"
-          aria-label="Tap the brass lamp fitting"
+          aria-label={t('Tap the brass lamp fitting')}
           aria-disabled={repairing}
           onPointerEnter={() => { void preloadElectrician().catch(() => {}); }}
           onFocus={() => { void preloadElectrician().catch(() => {}); }}
@@ -242,8 +244,8 @@ export default function ThemeLamp({ dark, onToggle }: { dark: boolean; onToggle:
           <button
             className="theme-lamp-handle"
             type="button"
-            aria-label="Dark mode"
-            aria-description="Pull down and release to switch theme. You can also tap or press the button."
+            aria-label={t('Dark mode')}
+            aria-description={t('Pull down and release to switch theme. You can also tap or press the button.')}
             aria-pressed={dark}
             aria-disabled={loose}
             ref={handleRef}
@@ -257,13 +259,13 @@ export default function ThemeLamp({ dark, onToggle }: { dark: boolean; onToggle:
             <span className="theme-lamp-grip" aria-hidden="true" />
           </button>
           <span className="theme-lamp-hint" ref={hintRef} aria-hidden="true">
-            <span>Pull to switch</span><span>Release to switch</span>
+            <span>{t('Pull to switch')}</span><span>{t('Release to switch')}</span>
           </span>
         </div>
         {repairing && <LampRepairScene onPhase={setPhase} />}
         <span className="lamp-repair-status" role="status">
-          {loose && 'The lamp fitting came loose. Zakaria, the orange tabby electrician, is on the job.'}
-          {repairing && !loose && 'Lamp repaired. Zakaria gives you a long look.'}
+          {loose && t('The lamp fitting came loose. Zakaria, the orange tabby electrician, is on the job.')}
+          {repairing && !loose && t('Lamp repaired. Zakaria gives you a long look.')}
         </span>
       </div>
     </div>

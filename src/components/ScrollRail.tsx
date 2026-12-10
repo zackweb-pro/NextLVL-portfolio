@@ -1,3 +1,4 @@
+import { useLanguage } from '../language';
 import { useEffect, useRef, type MouseEvent } from 'react';
 
 const SECTIONS = [
@@ -40,6 +41,7 @@ function bezier(from: number, control: number, to: number, amount: number) {
 }
 
 export default function ScrollRail() {
+  const { language, t } = useLanguage();
   const characterRefs = useRef<(HTMLSpanElement | null)[][]>([]);
   const measureRefs = useRef<(HTMLDivElement | null)[]>([]);
   const hitboxRefs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -432,7 +434,7 @@ export default function ScrollRail() {
       heroSourceCharacters.forEach(character => character.style.removeProperty('visibility'));
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [language]);
 
   const navigateToSection = (id: string) => (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
@@ -444,7 +446,7 @@ export default function ScrollRail() {
   };
 
   return (
-    <aside className="scroll-instrument" aria-label="Portfolio section navigation">
+    <aside className="scroll-instrument" aria-label={t("Portfolio section navigation")}>
       <div className="instrument-ruler" aria-hidden="true">
         <div className="instrument-tick-field" ref={tickFieldRef}>
           {TICKS.map(tick => (
@@ -471,7 +473,7 @@ export default function ScrollRail() {
         </div>
       </div>
 
-      <nav className="instrument-characters" aria-label="Page sections">
+      <nav className="instrument-characters" aria-label={t("Page sections")}>
         <img
           className="instrument-hero-mark"
           src="/assets/zackweb-logo.png"
@@ -481,7 +483,7 @@ export default function ScrollRail() {
         />
         {SECTIONS.map((section, sectionIndex) => (
           <div className="instrument-word" key={section.id}>
-            {Array.from(section.label).map((character, characterIndex) => (
+            {Array.from(t(section.label)).map((character, characterIndex) => (
               <span
                 aria-hidden="true"
                 className="instrument-character"
@@ -497,7 +499,7 @@ export default function ScrollRail() {
             <a
               className="instrument-hitbox"
               href={`#${section.id}`}
-              aria-label={`Go to ${section.label.toLowerCase()}`}
+              aria-label={t(`Go to ${section.label.toLowerCase()}`, `Aller à la section ${t(section.label).toLowerCase()}`)}
               onClick={navigateToSection(section.id)}
               ref={node => { hitboxRefs.current[sectionIndex] = node; }}
             />
@@ -512,17 +514,17 @@ export default function ScrollRail() {
             key={section.id}
             ref={node => { measureRefs.current[sectionIndex] = node; }}
           >
-            {Array.from(section.label).map((character, characterIndex) => (
+            {Array.from(t(section.label)).map((character, characterIndex) => (
               <span key={`${section.id}-measure-${characterIndex}`}>{character}</span>
             ))}
           </div>
         ))}
       </div>
 
-      <nav className="instrument-static-nav" aria-label="Page sections">
+      <nav className="instrument-static-nav" aria-label={t("Page sections")}>
         {SECTIONS.map(section => (
           <a href={`#${section.id}`} key={section.id} onClick={navigateToSection(section.id)}>
-            {section.label}
+            {t(section.label)}
           </a>
         ))}
       </nav>

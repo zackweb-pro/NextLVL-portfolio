@@ -1,3 +1,4 @@
+import { useLanguage } from '../language';
 import { useEffect, useRef, type PointerEvent } from 'react';
 import { ArrowUpRight, Braces, CodeXml, Database, Network, PanelTop, Server } from 'lucide-react';
 import '../styles/EngineeringIceberg.css';
@@ -58,6 +59,7 @@ function Waterline() {
 }
 
 export default function EngineeringIceberg() {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const modelRef = useRef<HTMLDivElement>(null);
   const angle = useRef(0);
@@ -109,15 +111,15 @@ export default function EngineeringIceberg() {
               </filter>
             </defs>
           </svg>
-          <span className="iceberg-kicker">Engineering depth</span>
-          <h2 id="iceberg-heading">Below the <em>waterline.</em></h2>
-          <p>I design the systems behind each interaction, from how requests move between services to how data stays consistent.</p>
-          <a className="iceberg-work-link" href="#projects">Explore the build <ArrowUpRight size={17} aria-hidden="true" /></a>
+          <span className="iceberg-kicker">{t("Engineering depth")}</span>
+          <h2 id="iceberg-heading">{t("Below the")} <em>{t("waterline.")}</em></h2>
+          <p>{t("I design the systems behind each interaction, from how requests move between services to how data stays consistent.")}</p>
+          <a className="iceberg-work-link" href="#projects">{t("Explore the build")} <ArrowUpRight size={17} aria-hidden="true" /></a>
         </header>
         <div
           className="iceberg-water"
           role="group"
-          aria-label="Rotate the iceberg by dragging horizontally or using the left and right arrow keys."
+          aria-label={t("Rotate the iceberg by dragging horizontally or using the left and right arrow keys.")}
           tabIndex={0}
           onPointerDown={beginTurn}
           onPointerMove={moveTurn}
@@ -149,15 +151,15 @@ export default function EngineeringIceberg() {
                 <li className="iceberg-stratum iceberg-layer" key={label}>
                   <div className="iceberg-stratum-heading">
                     <Icon className="iceberg-layer-icon" strokeWidth={1.55} aria-hidden="true" />
-                    <span>{label}</span>
+                    <span>{t(label)}</span>
                   </div>
-                  <span className="iceberg-stratum-keywords">{keywords}</span>
+                  <span className="iceberg-stratum-keywords">{t(keywords)}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <span className="iceberg-tip-note" aria-hidden="true">Visible tip</span>
-          <span className="iceberg-depth-note" aria-hidden="true">Engineering<br />beneath</span>
+          <span className="iceberg-tip-note" aria-hidden="true">{t("Visible tip")}</span>
+          <span className="iceberg-depth-note" aria-hidden="true">{t("Engineering")}<br />{t("beneath")}</span>
         </div>
       </div>
     </section>
