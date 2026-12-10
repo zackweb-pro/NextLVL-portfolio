@@ -1,0 +1,109 @@
+.language-switch {
+  --language-brass: #966326;
+  --language-edge: #ad793e70;
+  --language-panel: #f9f4e9;
+  --language-type: #674520;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: stretch;
+  height: 44px;
+  padding: 3px;
+  border: 1px solid var(--language-edge);
+  border-radius: 7px;
+  background: var(--language-panel);
+  box-shadow: 0 2px 5px #42311c1a, inset 0 1px #fff7;
+}
+[data-theme="dark"] .language-switch {
+  --language-brass: #e6b978;
+  --language-edge: #c2975d7a;
+  --language-panel: #251e17;
+  --language-type: #e6c493;
+  box-shadow: inset 0 1px #f5ca8c22;
+}
+.language-switch--header {
+  position: fixed;
+  z-index: 420;
+  top: 14px;
+  right: clamp(158px, 13vw, 221px);
+}
+.language-switch .language-option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 35px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--language-type);
+  font: 700 .69rem/1 var(--font-mono);
+  letter-spacing: .04em;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.language-switch .language-option:hover { background: color-mix(in srgb, var(--language-brass) 12%, transparent); }
+.language-switch .language-option[aria-pressed="true"] {
+  background: linear-gradient(149deg, color-mix(in srgb, var(--language-brass) 88%, white), var(--language-brass));
+  color: #fff9ed;
+  box-shadow: inset 0 -1px #643a2350, 0 1px 2px #38261626;
+}
+[data-theme="dark"] .language-switch .language-option[aria-pressed="true"] { color: #241911; }
+.language-switch .language-option:focus-visible { outline: 2px solid var(--language-brass); outline-offset: 2px; }
+.language-greeting {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  z-index: -1;
+  padding: 3px 11px 5px;
+  border: 1px solid var(--language-edge);
+  border-radius: 4px;
+  background: var(--language-panel);
+  color: var(--language-type);
+  pointer-events: none;
+  font: italic 600 1.3rem/1 'Cormorant Garamond Local', Georgia, serif;
+  animation: letterpress-greeting 1130ms both;
+}
+.letterpress-thread {
+  position: fixed;
+  z-index: 430;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+html:has(body > .letterpress-thread),
+.project-details-dialog:has(> .letterpress-thread) .case-study-scroll,
+.credential-viewer:has(> .letterpress-thread) {
+  overflow-anchor: none;
+}
+@keyframes letterpress-greeting {
+  0% { opacity: 0; transform: translateY(-4px); }
+  19%, 70% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(1px); }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .language-switch--header .language-greeting {
+    top: 50%;
+    right: calc(100% + 7px);
+    translate: 0 -50%;
+  }
+}
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  .language-switch--header { right: clamp(59px, 14vw, 80px); z-index: 390; }
+  .page-wrap:has(.ham-open) .language-switch--header { z-index: 190; }
+}
+@media (max-width: 560px) {
+  .language-switch { height: 42px; padding: 2px; }
+  .language-switch .language-option { min-width: 29px; }
+  .page-wrap .persistent-logo { left: calc(50% - 13px); }
+  .page-wrap .persistent-logo img { width: clamp(43px, 12vw, 56px); }
+  .page-wrap .hero-brand-tail, .page-wrap .hero-brand-proxies { font-size: clamp(21px, 6.6vw, 32px); }
+}
+@media (max-width: 375px) {
+  .page-wrap .persistent-logo { left: calc(50% - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .language-switch .language-option { transition: none; }
+  .language-greeting, .letterpress-thread { display: none; }
+}

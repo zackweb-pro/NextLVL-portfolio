@@ -1,14 +1,15 @@
-import { useLanguage } from '../language';
+import { portfolioTitle, useLanguage } from '../language';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { Code2, Globe, Layers3, X } from 'lucide-react';
 import type { Project } from '../data/projectCaseStudies';
 import ProjectArchitecture from './ProjectArchitecture';
+import LanguageSwitch from './LanguageSwitch';
 import '../styles/ProjectDetails.css';
 
 type ProjectDetailsProps = { project: Project; nextProject: Project; onClose: () => void; onNext: () => void };
 
 export default function ProjectDetails({ project, nextProject, onClose, onNext }: ProjectDetailsProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const displayTitle = t(project.title);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -18,20 +19,22 @@ export default function ProjectDetails({ project, nextProject, onClose, onNext }
     const dialog = dialogRef.current;
     if (!dialog) return;
     const previousOverflow = document.body.style.overflow;
-    const previousTitle = document.title;
     dialog.showModal();
     document.body.style.overflow = 'hidden';
     return () => {
       dialog.close();
       document.body.style.overflow = previousOverflow;
-      document.title = previousTitle;
+      document.title = portfolioTitle(document.documentElement.lang === 'fr' ? 'fr' : 'en');
     };
   }, []);
 
   useEffect(() => {
     document.title = `${displayTitle} — Zakaria Oumghar`;
+  }, [displayTitle, language]);
+
+  useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0, behavior: 'instant' });
-  }, [project, displayTitle]);
+  }, [project.slug]);
 
   const goToSection = (id: string) => {
     const scroll = scrollRef.current;
@@ -49,7 +52,10 @@ export default function ProjectDetails({ project, nextProject, onClose, onNext }
         <header className="case-topbar">
           <button className="case-back" type="button" onClick={onClose}>{t("All work")}</button>
           <span className="case-wordmark">ZACKWEB<span> {t("/ Selected work")}</span></span>
-          <button className="case-close" type="button" onClick={onClose} aria-label={t("Close project details")}><X size={20} /></button>
+          <div className="case-topbar-tools">
+            <LanguageSwitch />
+            <button className="case-close" type="button" onClick={onClose} aria-label={t("Close project details")}><X size={20} /></button>
+          </div>
         </header>
         <main className="case-study">
           <section className="case-intro">

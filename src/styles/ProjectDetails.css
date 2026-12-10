@@ -41,8 +41,12 @@
 .case-back { min-height: 44px; font: 500 0.875rem var(--font-ui); }
 .case-wordmark { font: 700 0.875rem var(--font-ui); letter-spacing: -0.04em; }
 .case-wordmark span { margin-left: 14px; color: var(--case-muted); font-weight: 400; letter-spacing: 0; }
+.case-topbar-tools { display: inline-flex; flex: none; align-items: center; gap: clamp(4px, 1vw, 14px); }
 .case-close { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; }
 .case-close:hover { background: #e5e6e1; }
+@media (max-width: 520px) {
+  .case-wordmark { display: none; }
+}
 .case-study { width: min(1280px, 100%); margin: auto; padding: 0 clamp(20px, 5vw, 72px); }
 .case-intro { padding: clamp(54px, 8vw, 110px) 0 42px; }
 .case-eyebrow { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 30px; color: var(--case-muted); font-size: 0.8125rem; line-height: 1.6; }

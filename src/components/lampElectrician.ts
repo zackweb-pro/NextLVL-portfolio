@@ -14,7 +14,7 @@ export const repairBeats = [
 ] as const;
 type Beat = typeof repairBeats[number]['name'];
 export type RepairPhase = Beat | 'idle';
-export type Point = { x: number; y: number };
+type Point = { x: number; y: number };
 type Feet = [Point, Point];
 type Pen = CanvasRenderingContext2D;
 const ground = 211;
@@ -38,7 +38,7 @@ export function preloadElectrician() {
 
 // One paw stays planted while the other swings. The last step brings both
 // paws onto the same rung before the cat reaches for his tool.
-export function footfalls(start: Point, end: Point, strides: number, time: number, lift: number): Feet {
+function footfalls(start: Point, end: Point, strides: number, time: number, lift: number): Feet {
   const step = Math.min(strides, Math.floor(time * (strides + 1)));
   const u = unit(time * (strides + 1) - step);
   function paw(side: number) {
@@ -146,75 +146,14 @@ function leg(ctx: Pen, sprite: HTMLImageElement, hip: Point, foot: Point) {
   limb(ctx, sprite, 4, hip, knee, 10.5);
 }
 
-type Outfit = 'fr' | 'en';
-
-function drawCoat(ctx: Pen, outfit: Outfit, lean: number) {
-  ctx.save();
-  ctx.translate(lean, -22);
-  ctx.beginPath();
-  ctx.moveTo(-9, -10); ctx.quadraticCurveTo(-13, -4, -10, 14);
-  ctx.quadraticCurveTo(0, 17, 10, 13); ctx.lineTo(11, 0);
-  ctx.quadraticCurveTo(10, -8, 5, -12); ctx.closePath();
-  ctx.fillStyle = outfit === 'fr' ? '#273652' : '#66513a';
-  ctx.fill();
-  ctx.strokeStyle = '#352c27'; ctx.lineWidth = .65; ctx.stroke();
-  if (outfit === 'fr') {
-    ctx.fillStyle = '#e5d5ae';
-    ctx.beginPath(); ctx.moveTo(-4, -11); ctx.lineTo(6, -11); ctx.lineTo(5, 8); ctx.lineTo(-2, 8); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#9e3935';
-    ctx.fillRect(-6, -13, 12, 4); ctx.fillRect(-11, -8, 4, 3); ctx.fillRect(7, -9, 4, 3);
-    ctx.fillStyle = '#c69650';
-    for (let y = -5; y < 9; y += 4) {
-      ctx.fillRect(-3, y, 1.4, 1.4); ctx.fillRect(4, y, 1.4, 1.4);
-    }
-  } else {
-    ctx.fillStyle = '#e1c7a0';
-    ctx.beginPath(); ctx.moveTo(-8, -10); ctx.lineTo(7, -11); ctx.lineTo(0, -2);
-    ctx.lineTo(-2, 5); ctx.lineTo(-3, -5); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#b88d56'; ctx.lineWidth = .8;
-    ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(0, 14); ctx.moveTo(3, 6); ctx.lineTo(8, 5); ctx.stroke();
-    ctx.fillStyle = '#b85044';
-    ctx.fillRect(-8, 0, 4, 3);
-    ctx.fillStyle = '#f4e6cd'; ctx.fillRect(-8, 1, 4, 1); ctx.fillStyle = '#334368'; ctx.fillRect(-8, 0, 1.7, 1.5);
-  }
-  ctx.restore();
-}
-
-function drawHat(ctx: Pen, outfit: Outfit) {
-  ctx.save();
-  ctx.rotate(outfit === 'fr' ? -.08 : .08);
-  const felt = ctx.createLinearGradient(0, -32, 0, -17);
-  felt.addColorStop(0, outfit === 'fr' ? '#37415a' : '#aa8053');
-  felt.addColorStop(1, outfit === 'fr' ? '#151927' : '#503928');
-  ctx.fillStyle = felt;
-  if (outfit === 'fr') {
-    ctx.beginPath(); ctx.moveTo(-17, -22); ctx.quadraticCurveTo(-12, -24, -8, -32);
-    ctx.quadraticCurveTo(0, -39, 8, -31); ctx.quadraticCurveTo(11, -24, 17, -23);
-    ctx.quadraticCurveTo(16, -18, 0, -18); ctx.quadraticCurveTo(-15, -17, -17, -22);
-    ctx.fill(); ctx.strokeStyle = '#be9860'; ctx.lineWidth = .75; ctx.stroke();
-    ctx.beginPath(); ctx.arc(4, -25, 2.5, 0, Math.PI * 2); ctx.fillStyle = '#b2463b'; ctx.fill();
-    ctx.beginPath(); ctx.arc(4, -25, 1.65, 0, Math.PI * 2); ctx.fillStyle = '#eae1c6'; ctx.fill();
-    ctx.beginPath(); ctx.arc(4, -25, .9, 0, Math.PI * 2); ctx.fillStyle = '#394b82'; ctx.fill();
-  } else {
-    ctx.beginPath(); ctx.ellipse(-1, -24, 12.5, 6.3, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillRect(-11, -25, 3, 10);
-    ctx.fillStyle = '#342d28'; ctx.fillRect(-11, -23, 22, 2.5);
-    for (const x of [1, 9]) {
-      ctx.beginPath(); ctx.ellipse(x, -21.7, 4, 2.8, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#43515a'; ctx.fill(); ctx.strokeStyle = '#d4b085'; ctx.lineWidth = .8; ctx.stroke();
-    }
-  }
-  ctx.restore();
-}
-
 type CatPose = {
   feet: Feet; hip: Point; face: number; hand: Point; farHand: Point;
   lean: number; profile: number; headTilt: number; tailSwing: number;
-  outfit?: Outfit; tool?: { opacity: number; angle: number };
+  tool?: { opacity: number; angle: number };
 };
 
-export function drawCat(ctx: Pen, sprite: HTMLImageElement, pose: CatPose) {
-  const { feet, hip, face, hand, farHand, lean, profile, headTilt, tailSwing, outfit, tool } = pose;
+function drawCat(ctx: Pen, sprite: HTMLImageElement, pose: CatPose) {
+  const { feet, hip, face, hand, farHand, lean, profile, headTilt, tailSwing, tool } = pose;
   const local = (p: Point) => ({ x: (p.x - hip.x) * face, y: p.y - hip.y });
   ctx.save(); ctx.translate(hip.x, hip.y); ctx.scale(face, 1);
   limb(ctx, sprite, 3, { x: 6, y: -26 }, farHand, 8);
@@ -223,11 +162,9 @@ export function drawCat(ctx: Pen, sprite: HTMLImageElement, pose: CatPose) {
   part(ctx, sprite, 6, -24, -12, 26, 17); ctx.restore();
   leg(ctx, sprite, { x: -3, y: -1 }, local(feet[0]));
   part(ctx, sprite, 2, -12 + lean, -37, 25, 41);
-  if (outfit) drawCoat(ctx, outfit, lean);
   ctx.save(); ctx.translate(lean + 1, -33); ctx.rotate(headTilt);
   if (profile < 1) part(ctx, sprite, 0, -15, -29, 30, 33);
   if (profile > 0) { ctx.globalAlpha = profile; part(ctx, sprite, 1, -14.5, -29, 29, 32); }
-  if (outfit) { ctx.globalAlpha = 1; drawHat(ctx, outfit); }
   ctx.restore();
   if (tool && tool.opacity > 0) {
     ctx.save(); ctx.translate(hand.x, hand.y); ctx.rotate(tool.angle); ctx.globalAlpha = tool.opacity;

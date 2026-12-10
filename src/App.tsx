@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import HeroSection from './components/HeroSection';
 import LoadingScreen from './components/LoadingScreen';
-import { initialLanguage, LanguageContext, rememberLanguage, type Language } from './language';
+import { initialLanguage, LanguageContext, portfolioTitle, rememberLanguage, type Language } from './language';
 import './styles/global.css';
 import './styles/Theme.css';
 
@@ -19,10 +19,11 @@ function App() {
     rememberLanguage(next);
     setLanguage(next);
   }, []);
+  const locale = useMemo(() => ({ language, changeLanguage }), [language, changeLanguage]);
 
   useLayoutEffect(() => {
     document.documentElement.lang = language;
-    document.title = language === 'fr' ? 'Zakaria Oumghar — Ingénieur logiciel' : 'Zakaria Oumghar — Software Engineer';
+    document.title = portfolioTitle(language);
   }, [language]);
 
   useLayoutEffect(() => {
@@ -70,10 +71,10 @@ function App() {
   };
 
   return (
-    <LanguageContext.Provider value={language}>
+    <LanguageContext.Provider value={locale}>
       <div className="app">
         {!showContent && <LoadingScreen onComplete={() => setShowContent(true)} />}
-        {showContent && <HeroSection theme={theme} toggleTheme={toggleTheme} changeLanguage={changeLanguage} />}
+        {showContent && <HeroSection theme={theme} toggleTheme={toggleTheme} />}
       </div>
     </LanguageContext.Provider>
   );

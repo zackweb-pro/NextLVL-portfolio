@@ -9,13 +9,13 @@ import ContactSection from './ContactSection';
 import { HamburgerMenu } from './PortfolioChrome';
 import ScrollRail from './ScrollRail';
 import ThemeLamp from './ThemeLamp';
-import LanguageFlag from './LanguageFlag';
-import { useLanguage, type Language } from '../language';
+import LanguageSwitch from './LanguageSwitch';
+import { useLanguage } from '../language';
 import '../styles/HeroSection.css';
 import '../styles/ProjectsSection.css';
 import '../styles/ScrollRail.css';
 
-export default function HeroSection({ theme, toggleTheme, changeLanguage }: { theme: string; toggleTheme: () => void; changeLanguage: (language: Language) => void }) {
+export default function HeroSection({ theme, toggleTheme }: { theme: string; toggleTheme: () => void }) {
   const { t } = useLanguage();
   const heroRef = useRef<HTMLElement | null>(null);
 
@@ -45,7 +45,7 @@ export default function HeroSection({ theme, toggleTheme, changeLanguage }: { th
       </span>
     </a>
     <ThemeLamp dark={theme === 'dark'} onToggle={toggleTheme} />
-    <LanguageFlag onChange={changeLanguage} />
+    <LanguageSwitch placement="header" />
     <HamburgerMenu />
     <ScrollRail />
     <HomeSection heroRef={heroRef} />

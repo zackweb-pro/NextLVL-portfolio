@@ -373,7 +373,8 @@ html:has(.credential-viewer[open]) {
   font: 600 clamp(1.2rem, 3.4vw, 1.9rem)/1.1 var(--font-serif);
 }
 
-.credential-viewer button {
+.credential-viewer-tools { display: inline-flex; flex: none; align-items: center; gap: 6px; }
+.credential-viewer button:not(.language-option) {
   display: grid;
   flex: none;
   width: 44px;
@@ -385,7 +386,7 @@ html:has(.credential-viewer[open]) {
   color: var(--credential-brass);
 }
 
-.credential-viewer button:hover { background: color-mix(in srgb, var(--credential-brass) 11%, transparent); }
+.credential-viewer button:not(.language-option):hover { background: color-mix(in srgb, var(--credential-brass) 11%, transparent); }
 .credential-viewer :is(button, a):focus-visible { outline: 2px solid var(--credential-brass); outline-offset: 2px; }
 
 .credential-document {

@@ -2,6 +2,7 @@ import { useLanguage } from '../language';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Award, CalendarDays, Clock3, Maximize2, X } from 'lucide-react';
 import StickySection from './StickySection';
+import LanguageSwitch from './LanguageSwitch';
 import '../styles/CertificationsSection.css';
 
 const CERTIFICATE_PATH = '/assets/certifications/';
@@ -223,9 +224,12 @@ export default function CertificationsSection() {
                 <p>{credential.issuer}</p>
                 <h3 id="credential-viewer-title">{t(credential.title)}</h3>
               </div>
-              <button type="button" aria-label={t("Close certificate")} onClick={() => dialogRef.current?.close()}>
-                <X size={22} aria-hidden="true" />
-              </button>
+              <div className="credential-viewer-tools">
+                <LanguageSwitch />
+                <button type="button" aria-label={t("Close certificate")} onClick={() => dialogRef.current?.close()}>
+                  <X size={22} aria-hidden="true" />
+                </button>
+              </div>
             </header>
             <div className="credential-document">
               <img src={original} alt={documentLabel} />
