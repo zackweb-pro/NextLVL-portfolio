@@ -9,6 +9,7 @@ const languages = [{ code: 'en', label: 'English' }, { code: 'fr', label: 'Fran√
 export default function LanguageSwitch({ placement = 'inline' }: { placement?: 'header' | 'inline' }) {
   const { language, changeLanguage, t } = useLanguage();
   const [greeting, setGreeting] = useState<Language | null>(null);
+  const [target, setTarget] = useState<Language | null>(null);
   const pending = useRef<Language | null>(null);
   const stop = useRef<(() => void) | undefined>(undefined);
   const greetingTimer = useRef(0);
@@ -24,9 +25,11 @@ export default function LanguageSwitch({ placement = 'inline' }: { placement?: '
     pending.current = null;
     window.clearTimeout(greetingTimer.current);
     setGreeting(null);
+    setTarget(null);
     if (next === language) return;
 
     pending.current = next;
+    setTarget(next);
     stop.current = playLetterpress(trigger, next, () => {
       flushSync(() => changeLanguage(next));
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -36,15 +39,18 @@ export default function LanguageSwitch({ placement = 'inline' }: { placement?: '
     }, () => {
       pending.current = null;
       stop.current = undefined;
+      setTarget(null);
     });
   }
 
   return (
-    <div className={`language-switch language-switch--${placement}`} role="group" aria-label={t('Language', 'Langue')}>
+    <div className={`language-switch language-switch--${placement}`} data-position={target ?? language}
+      role="group" aria-label={t('Language', 'Langue')}>
+      <span className="language-orbit" aria-hidden="true" />
       {languages.map(({ code, label }) => (
         <button key={code} className="language-option" type="button" lang={code} aria-label={label}
           aria-pressed={language === code} onClick={event => select(code, event.currentTarget)}>
-          {code.toUpperCase()}
+          <span>{code.toUpperCase()}</span>
         </button>
       ))}
       {greeting && <span className="language-greeting" lang={greeting} aria-hidden="true">{greeting === 'fr' ? 'Bonjour' : 'Hello'}</span>}
