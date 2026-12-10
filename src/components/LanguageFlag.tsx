@@ -77,9 +77,7 @@ export default function LanguageFlag({ onChange }: { onChange: (language: Langua
       <canvas className="language-flag-scene" ref={canvasRef} width="246" height="108" aria-hidden="true" />
       <button type="button" className="language-flag-button" aria-disabled={running}
         aria-label={t('Switch to French', 'Passer en anglais')} onPointerEnter={prime} onFocus={prime} onClick={switchLanguage}>
-        <span className="language-flag-pole" aria-hidden="true" />
         <span className="language-flag-fabric" data-language={language} aria-hidden="true" />
-        <span className="language-flag-code" aria-hidden="true">{language.toUpperCase()}</span>
       </button>
       <span className="language-flag-status" role="status">{t('English selected', 'Français sélectionné')}</span>
     </div>

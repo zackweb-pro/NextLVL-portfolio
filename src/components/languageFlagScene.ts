@@ -24,32 +24,25 @@ const clamp = (x: number) => Math.max(0, Math.min(x, 1));
 const ease = (x: number) => { const t = clamp(x); return t * t * (3 - 2 * t); };
 const mix = (from: number, to: number, t: number) => from + (to - from) * t;
 
-type Mast = { lift: number; lowerOpacity: number };
+type Mast = { lift: number; opacity: number };
 
 function flag(ctx: CanvasRenderingContext2D, position: Point, angle: number, language: Language, time: number, settle: number, mast?: Mast) {
   ctx.save();
   ctx.translate(position.x, position.y);
   ctx.rotate(angle);
-  const mastTop = -46 - (mast ? liftDistance : 0);
-  const upperBase = mast ? -liftDistance : 0;
-  const brass = ctx.createLinearGradient(-1.2, 0, 1.2, 0);
-  brass.addColorStop(0, '#6c441f');
-  brass.addColorStop(.43, '#d9ad62');
-  brass.addColorStop(1, '#8b5c31');
-  ctx.fillStyle = brass;
-  ctx.fillRect(-1.2, mastTop, 2.4, upperBase - mastTop + 1);
-  ctx.beginPath(); ctx.arc(0, mastTop - 1, 2, 0, 2 * Math.PI); ctx.fill();
-  if (mast) {
+  if (mast && mast.opacity > 0) {
     ctx.save();
-    ctx.globalAlpha *= mast.lowerOpacity;
-    ctx.fillRect(-1.2, upperBase, 2.4, liftDistance + 1);
+    ctx.globalAlpha *= mast.opacity;
+    const mastTop = -46 - liftDistance;
+    const brass = ctx.createLinearGradient(-1.2, 0, 1.2, 0);
+    brass.addColorStop(0, '#6c441f');
+    brass.addColorStop(.43, '#d9ad62');
+    brass.addColorStop(1, '#8b5c31');
+    ctx.fillStyle = brass;
+    ctx.fillRect(-1.2, mastTop, 2.4, 1 - mastTop);
+    ctx.beginPath(); ctx.arc(0, mastTop - 1, 2, 0, 2 * Math.PI); ctx.fill();
     ctx.restore();
   }
-  ctx.save();
-  ctx.globalAlpha *= 1 - (mast?.lowerOpacity ?? 0);
-  ctx.fillStyle = '#c39152';
-  ctx.fillRect(-4.5, upperBase, 9, 2);
-  ctx.restore();
 
   const colors = [blue, cream, red];
   const stripe = 24 / 13;
@@ -232,7 +225,7 @@ export function drawLanguageFlag(ctx: CanvasRenderingContext2D, sprite: HTMLImag
   const base = { x: mix(hip.x + 25, post.x, plant), y: mix(hip.y + 14, ground, plant) };
   const angle = mix(-.24 + .1 * gait * (1 - plant), 0, plant) + (ms > FLAG_PLANTED ? Math.sin((ms - FLAG_PLANTED) * .04) * .06 * impact : 0);
   const grip = { x: base.x + Math.sin(angle) * 27 - hip.x, y: base.y - Math.cos(angle) * 27 - hip.y };
-  const attackHand = { x: 11 - windup * 8 + strike * 16, y: -10 - windup * 13 + strike * 23 };
+  const attackHand = { x: 11 - windup * 8 + strike * 16, y: -10 - windup * 20 + strike * 10 };
   const pull = clamp((ms - hoistStart) / (hoistEnd - hoistStart)) * 3;
   const cycle = pull % 1;
   const downward = ease((cycle - .07) / .68);
@@ -248,8 +241,8 @@ export function drawLanguageFlag(ctx: CanvasRenderingContext2D, sprite: HTMLImag
   const handWorld = { x: hip.x + hand.x, y: hip.y + hand.y };
   if (ready > 0) {
     ctx.save(); ctx.globalAlpha = ready;
-    const lowerOpacity = 1 - ease((ms - hoistEnd - 100) / 480);
-    flag(ctx, base, angle, language, ms, impact + tug * .33, { lift, lowerOpacity });
+    const opacity = 1 - ease((ms - hoistEnd) / 220);
+    flag(ctx, base, angle, language, ms, impact + tug * .33, { lift, opacity });
     halyard(ctx, handWorld, reachRope);
     ctx.restore();
   }
@@ -280,7 +273,7 @@ export function drawLanguageFlag(ctx: CanvasRenderingContext2D, sprite: HTMLImag
   } else if (french && ms >= impactTime && ms < impactTime + 145) {
     const fade = 1 - (ms - impactTime) / 145;
     ctx.save(); ctx.globalAlpha = fade * .67; ctx.fillStyle = '#ffe1a3';
-    spark(ctx, headerPost.x, headerPost.y - 8, 8 * fade);
+    spark(ctx, headerPost.x, headerPost.y - 28, 8 * fade);
     ctx.restore();
   }
   ctx.restore();
