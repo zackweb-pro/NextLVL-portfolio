@@ -57,11 +57,12 @@
   z-index: -1;
   padding: 3px 11px 5px;
   border: 1px solid var(--language-edge);
-  border-radius: 4px;
+  border-radius: 2px 8px 2px 8px;
   background: var(--language-panel);
   color: var(--language-type);
   pointer-events: none;
   font: italic 600 1.3rem/1 'Cormorant Garamond Local', Georgia, serif;
+  transform-origin: 70% 100%;
   animation: letterpress-greeting 1130ms both;
 }
 .letterpress-thread {
@@ -78,9 +79,9 @@ html:has(body > .letterpress-thread),
   overflow-anchor: none;
 }
 @keyframes letterpress-greeting {
-  0% { opacity: 0; transform: translateY(-4px); }
-  19%, 70% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(1px); }
+  0% { opacity: 0; transform: translateY(-3px) rotate(-4deg) scale(.92); }
+  22%, 70% { opacity: 1; transform: translateY(0) rotate(-2deg) scale(1); }
+  100% { opacity: 0; transform: translateY(1px) rotate(-2deg) scale(1); }
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .language-switch--header .language-greeting {

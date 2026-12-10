@@ -1,9 +1,12 @@
 import type { Language } from '../language';
 
 type Point = { x: number; y: number };
-const travelEnd = 220;
-const underlineEnd = 480;
-const animationEnd = 740;
+type Impression = { x: number; y: number; width: number; height: number };
+const pressStart = 165;
+const travelEnd = 310;
+const inkDuration = 350;
+const underlineEnd = travelEnd + inkDuration;
+const animationEnd = 940;
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -69,6 +72,17 @@ function underlineAt(heading: HTMLElement | null, trigger: HTMLElement) {
   };
 }
 
+function impressionAt(heading: HTMLElement): Impression {
+  const text = textBounds(heading);
+  const x = Math.max(10, text.left - 8);
+  const y = Math.max(8, text.top - 5);
+  return {
+    x, y,
+    width: Math.max(22, Math.min(innerWidth - 8, text.right + 9) - x),
+    height: Math.max(18, Math.min(innerHeight - 8, text.bottom + 5) - y),
+  };
+}
+
 function trail(ctx: CanvasRenderingContext2D, from: Point, to: Point, t: number) {
   const draw = ease(t);
   const start = Math.max(0, draw - .46);
@@ -81,18 +95,64 @@ function trail(ctx: CanvasRenderingContext2D, from: Point, to: Point, t: number)
         + 3 * v * u ** 2 * (to.y + 15) + u ** 3 * to.y,
     };
   };
-  ctx.lineWidth = 1.15;
   ctx.beginPath();
   for (let index = 0; index <= 24; index++) {
     const p = point(mix(start, draw, index / 24));
     if (index) ctx.lineTo(p.x, p.y);
     else ctx.moveTo(p.x, p.y);
   }
+  ctx.save();
+  ctx.globalAlpha *= .23;
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.restore();
+  ctx.lineWidth = 1.65;
   ctx.stroke();
   const p = point(draw);
   ctx.beginPath();
-  ctx.arc(p.x, p.y, 1.9, 0, Math.PI * 2);
+  ctx.moveTo(p.x - 3.8, p.y);
+  ctx.lineTo(p.x, p.y - 2.5);
+  ctx.lineTo(p.x + 3.8, p.y);
+  ctx.lineTo(p.x, p.y + 2.5);
+  ctx.closePath();
   ctx.fill();
+}
+
+function guides(ctx: CanvasRenderingContext2D, plate: Impression, t: number, opacity: number) {
+  const offset = 10 * (1 - ease(t * 3));
+  ctx.save();
+  ctx.globalAlpha = opacity * .72;
+  ctx.lineWidth = 1;
+  const { x, y, width, height } = plate;
+  for (const [side, edge] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const px = x + (side > 0 ? width : 0) + side * offset;
+    const py = y + (edge > 0 ? height : 0) + edge * offset;
+    ctx.beginPath();
+    ctx.moveTo(px - side * 8, py);
+    ctx.lineTo(px, py);
+    ctx.lineTo(px, py - edge * 8);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function burnish(ctx: CanvasRenderingContext2D, plate: Impression, progress: number, color: string) {
+  const edge = plate.x + plate.width * progress;
+  const height = plate.height + 8;
+  const y = plate.y - 4;
+  ctx.save();
+  ctx.globalAlpha = Math.sin(Math.PI * progress) * .78;
+  const glaze = ctx.createLinearGradient(edge - 25, 0, edge + 6, 0);
+  glaze.addColorStop(0, `${color}00`);
+  glaze.addColorStop(.77, `${color}42`);
+  glaze.addColorStop(1, `${color}00`);
+  ctx.fillStyle = glaze;
+  ctx.fillRect(edge - 25, y, 31, height);
+  ctx.fillStyle = color;
+  ctx.fillRect(edge, y + 5, 1.2, height - 10);
+  ctx.fillRect(edge - 2, y, 5, 1);
+  ctx.fillRect(edge - 2, y + height, 5, 1);
+  ctx.restore();
 }
 
 export function playLetterpress(trigger: HTMLElement, next: Language, update: () => void, finish: () => void) {
@@ -125,7 +185,9 @@ export function playLetterpress(trigger: HTMLElement, next: Language, update: ()
   const origin = { x: source.left + source.width / 2, y: source.bottom - 5 };
   const heading = visibleHeading(dialog ?? document, top);
   let line = underlineAt(heading, trigger);
+  let plate = heading ? impressionAt(heading) : null;
   let accent: Point | null = null;
+  let pressure: Animation | undefined;
   let ink: Animation | undefined;
   let frame = 0;
   let started: number | undefined;
@@ -134,18 +196,25 @@ export function playLetterpress(trigger: HTMLElement, next: Language, update: ()
   function commit() {
     if (committed) return;
     committed = true;
+    pressure?.cancel();
     anchorUpdate(trigger, update);
     if (!heading?.isConnected) return;
     line = underlineAt(heading, trigger);
+    plate = impressionAt(heading);
     accent = next === 'fr' ? acuteAccent(heading, top) : null;
+    const block = heading.getBoundingClientRect();
+    const text = textBounds(heading);
+    const closed = Math.max(0, block.right - text.left);
+    const open = block.right - text.right - 9;
     ink = heading.animate([
-      { opacity: .38, translate: '0 2px', textShadow: `0 0 9px ${color}` },
-      { opacity: 1, translate: '0 0', textShadow: '0 0 0 transparent' },
-    ], { duration: 390, easing: 'cubic-bezier(.2,.76,.32,1)' });
+      { opacity: .72, translate: '0 2px', clipPath: `inset(-12px ${closed}px -12px -12px)` },
+      { opacity: 1, translate: '0 0', clipPath: `inset(-12px ${open}px -12px -12px)` },
+    ], { duration: inkDuration, easing: 'cubic-bezier(.18,.72,.36,1)' });
   }
 
   function stop() {
     cancelAnimationFrame(frame);
+    pressure?.cancel();
     ink?.cancel();
     canvas.remove();
   }
@@ -159,6 +228,12 @@ export function playLetterpress(trigger: HTMLElement, next: Language, update: ()
       finish();
       return;
     }
+    if (ms >= pressStart && ms < travelEnd && heading && !pressure) {
+      pressure = heading.animate([
+        { opacity: 1, scale: '1 1', translate: '0 0' },
+        { opacity: .18, scale: '1 .965', translate: '0 3px' },
+      ], { duration: travelEnd - ms, fill: 'forwards', easing: 'ease-in' });
+    }
     if (ms >= travelEnd) commit();
     ctx.clearRect(viewport.left, viewport.top, width, height);
     ctx.strokeStyle = color;
@@ -167,8 +242,10 @@ export function playLetterpress(trigger: HTMLElement, next: Language, update: ()
     if (ms < travelEnd) {
       ctx.globalAlpha = Math.min(ms / 40, 1);
       trail(ctx, origin, line.start, ms / travelEnd);
+      if (plate && ms >= pressStart) guides(ctx, plate, (ms - pressStart) / (travelEnd - pressStart), .75);
     } else {
-      const progress = ease((ms - travelEnd) / (underlineEnd - travelEnd));
+      const phase = clamp((ms - travelEnd) / inkDuration);
+      const progress = 1 - (1 - phase) ** 2.6;
       const fade = 1 - ease((ms - underlineEnd) / (animationEnd - underlineEnd));
       const end = { x: line.start.x + Math.max(12, line.width) * progress, y: line.start.y };
       ctx.globalAlpha = fade;
@@ -177,6 +254,10 @@ export function playLetterpress(trigger: HTMLElement, next: Language, update: ()
       ctx.moveTo(line.start.x, line.start.y);
       ctx.lineTo(end.x, end.y);
       ctx.stroke();
+      if (plate) {
+        guides(ctx, plate, 1, fade);
+        if (phase < 1) burnish(ctx, plate, progress, color);
+      }
       if (accent && ms > underlineEnd) {
         const mark = { x: accent.x - 2.5, y: accent.y + 2.5 };
         const curl = clamp((ms - underlineEnd) / 120);
