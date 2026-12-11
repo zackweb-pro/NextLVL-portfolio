@@ -1284,80 +1284,6 @@
   text-underline-offset: 4px;
 }
 
-/* ── Contact ───────────────────────────────────────────── */
-.contact-sec {
-  text-align: center;
-}
-.contact-sub {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.9;
-  color: var(--fg-muted);
-  margin-top: 24px;
-  margin-bottom: 48px;
-}
-.contact-ctas {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-bottom: 36px;
-}
-.cc-primary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--surface);
-  color: var(--surface-fg);
-  border: none;
-  padding: 16px 36px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  transition: opacity 0.25s, transform 0.25s;
-}
-.cc-primary:hover {
-  opacity: 0.78;
-  transform: translateY(-2px);
-}
-.cc-secondary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: transparent;
-  color: var(--fg);
-  border: 1px solid var(--border-md);
-  padding: 15px 28px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  transition: all 0.25s;
-}
-.cc-secondary:hover {
-  border-color: var(--fg);
-  transform: translateY(-2px);
-}
-.contact-links {
-  display: flex;
-  justify-content: center;
-  gap: 32px;
-}
-.cl-link {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-  transition: color 0.25s;
-}
-.cl-link:hover {
-  color: var(--fg);
-}
-
 /* ── Footer ────────────────────────────────────────────── */
 .footer {
   border-top: 0;
@@ -2673,26 +2599,6 @@
     font-size: clamp(40px, 12vw, 62px);
   }
 
-  .contact-ctas {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .cc-primary,
-  .cc-secondary {
-    width: 100%;
-    justify-content: center;
-    text-align: center;
-  }
-
-  .cc-primary {
-    overflow-wrap: anywhere;
-  }
-
-  .contact-links {
-    flex-wrap: wrap;
-    gap: 18px 28px;
-  }
 }
 
 @media (max-width: 560px) {
@@ -2816,13 +2722,6 @@
     letter-spacing: 2px;
   }
 
-  .cc-primary,
-  .cc-secondary {
-    padding-left: 14px;
-    padding-right: 14px;
-    font-size: 10px;
-    letter-spacing: 0.8px;
-  }
 }
 
 @media (max-width: 380px) {

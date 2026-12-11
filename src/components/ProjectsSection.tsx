@@ -12,9 +12,9 @@ type ProjectView = 'gallery' | 'index';
 
 function initialView(): ProjectView {
   try {
-    return localStorage.getItem(VIEW_KEY) === 'gallery' ? 'gallery' : 'index';
+    return localStorage.getItem(VIEW_KEY) === 'index' ? 'index' : 'gallery';
   } catch {
-    return 'index';
+    return 'gallery';
   }
 }
 
