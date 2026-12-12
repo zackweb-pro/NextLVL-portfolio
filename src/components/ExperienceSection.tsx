@@ -1,3 +1,4 @@
+import { revealOnEntry } from './revealOnEntry';
 import { useLanguage } from '../language';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowUpRight, LockKeyhole } from 'lucide-react';
@@ -91,7 +92,7 @@ export default function ExperienceSection() {
 
   return (
     <StickySection id="experience" className="section stack-section experience-section">
-      <div className="evolution-heading">
+      <div className="evolution-heading" ref={revealOnEntry}>
         <div>
           <span className="sec-tag">{t("/ Professional journey · 2024–26")}</span>
           <h2 className="sec-title" id="evolution-heading">{t("The world I")} <em>{t("built.")}</em></h2>
@@ -100,7 +101,7 @@ export default function ExperienceSection() {
       </div>
 
       <div className="evolution-timeline" role="tablist" aria-labelledby="evolution-heading">
-        <div className="evolution-landscape" role="presentation">
+        <div className="evolution-landscape" role="presentation" ref={revealOnEntry}>
           <ExperienceDiagram selected={selected} />
           {experiences.map(({ id, year, chapter, company, shortCompany, confidential }, index) => (
             <button

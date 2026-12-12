@@ -1,3 +1,4 @@
+import { revealOnEntry } from './revealOnEntry';
 import { useLanguage } from '../language';
 import { type PointerEvent } from 'react';
 import { ArrowUpRight, LockKeyhole } from 'lucide-react';
@@ -30,7 +31,7 @@ export default function ProjectIndex({ projects, onOpen }: { projects: Portfolio
             <span className="index-category">{project.confidential ? t('Private project') : project.categories.map(category => t(category)).join(' / ')}</span>
             <span className="index-focus">{t(project.tag)}</span>
           </>;
-          return <li key={project.slug}>
+          return <li key={project.slug} ref={revealOnEntry}>
             {project.confidential
               ? <div className="index-row index-private">{columns}<LockKeyhole size={17} aria-label={t("Confidential")} /></div>
               : <button type="button" className="index-row index-open" aria-label={t(`View project: ${project.title}`, `Voir le projet ${t(project.title)}`)} aria-haspopup="dialog"

@@ -1,3 +1,4 @@
+import { revealOnEntry } from './revealOnEntry';
 import { useLanguage } from '../language';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronDown, LayoutGrid, List, LockKeyhole } from 'lucide-react';
@@ -116,7 +117,7 @@ export default function ProjectsSection() {
   return (
     <div className="projects-scroll-shell" id="projects">
       <section className="projects-section" aria-labelledby="projects-title">
-        <header className="projects-head">
+        <header className="projects-head" ref={revealOnEntry}>
           <span className="sec-tag">{t("/ Selected work · 2024–26")}</span>
           <h2 className="sec-title" id="projects-title">{t('Project', 'Projets')} <em>{view === 'gallery' ? t('gallery', 'en galerie') : t('index', 'en index')}.</em></h2>
         </header>
@@ -168,7 +169,7 @@ export default function ProjectsSection() {
 function ProjectCard({ project, onOpen }: { project: PortfolioProject; onOpen: (project: Project) => void }) {
   const { t } = useLanguage();
   return (
-    <article className={`proj-card ${project.confidential ? 'gallery-private' : 'gallery-screen'}`}>
+    <article className={`proj-card ${project.confidential ? 'gallery-private' : 'gallery-screen'}`} ref={revealOnEntry}>
       <div className="gallery-art" aria-hidden="true">
         {project.confidential
           ? <LockKeyhole size={28} strokeWidth={1.25} />

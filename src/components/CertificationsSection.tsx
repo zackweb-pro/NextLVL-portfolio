@@ -1,3 +1,4 @@
+import { revealOnEntry } from './revealOnEntry';
 import { useLanguage } from '../language';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Award, CalendarDays, Clock3, Maximize2, X } from 'lucide-react';
@@ -129,7 +130,7 @@ export default function CertificationsSection() {
 
   return (
     <StickySection id="certifications" className="section stack-section certifications-section">
-      <header className="credentials-heading">
+      <header className="credentials-heading" ref={revealOnEntry}>
         <span className="sec-tag">/ Certifications</span>
         <h2 className="sec-title" id="credentials-title">{t("Proof of")} <em>{t("practice.")}</em></h2>
       </header>
@@ -147,7 +148,7 @@ export default function CertificationsSection() {
           ))}
         </div>
 
-        <div className="credential-stage">
+        <div className="credential-stage" ref={revealOnEntry}>
           <button className="credential-artwork" type="button" aria-label={t(`Enlarge ${credential.title}`, `Agrandir le certificat ${t(credential.title)}`)} aria-haspopup="dialog" onClick={event => openCertificate(event.currentTarget)}>
             <span className="credential-mat" style={{ '--certificate-ratio': width / height } as CSSProperties}>
               <img key={original} src={original} width={width} height={height} alt={documentLabel} loading="lazy" decoding="async" />

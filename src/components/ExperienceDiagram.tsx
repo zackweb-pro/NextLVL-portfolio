@@ -4,11 +4,11 @@ export default function ExperienceDiagram({ selected }: { selected: number }) {
   return (
     <svg className="evolution-art" viewBox="0 0 1080 235" fill="none" aria-hidden="true" focusable="false">
       <g className="evolution-route">
-        <path d="M284 108h152m208 0h152M180 212v23m360-23v23m360-23v23" />
+        <path pathLength="1" d="M284 108h152m208 0h152M180 212v23m360-23v23m360-23v23" />
         {[360, 720].map(x => <circle key={x} cx={x} cy="108" r="4" />)}
       </g>
       {stops.map((x, index) =>
-        <circle key={x} className="evolution-medallion" data-active={selected === index} cx={x} cy="108" r="104" />)}
+        <circle key={x} className="evolution-medallion" data-active={selected === index} cx={x} cy="108" r="104" pathLength="1" />)}
 
       <g className="evolution-illustration" data-active={selected === 0}>
         <rect className="evolution-shade" x="133" y="71" width="113" height="67" rx="4" />

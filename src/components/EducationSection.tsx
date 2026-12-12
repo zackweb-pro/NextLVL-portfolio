@@ -1,3 +1,4 @@
+import { revealOnEntry } from './revealOnEntry';
 import { useLanguage } from '../language';
 import { ArrowUpRight } from 'lucide-react';
 import StickySection from './StickySection';
@@ -48,7 +49,7 @@ export default function EducationSection() {
   const { language, t } = useLanguage();
   return (
     <StickySection id="education" className="section stack-section education-section">
-      <header className="education-atlas-heading">
+      <header className="education-atlas-heading" ref={revealOnEntry}>
         <span className="sec-tag">{t("/ Education · 2018–2026")}</span>
         <h2 id="education-title" className="sec-title">{t("Built from")} <em>{t("the ground up.")}</em></h2>
         <dl className="education-honors" aria-label={t("Academic distinctions")}>
@@ -68,7 +69,7 @@ export default function EducationSection() {
 
       <ol className="education-atlas" aria-labelledby="education-title">
         {education.map(school => (
-          <li key={school.id} className="education-tier">
+          <li key={school.id} className="education-tier" ref={revealOnEntry}>
             <figure className={`education-campus education-campus--${school.id}`}>
               <img
                 className="education-campus-art education-campus-art--light"

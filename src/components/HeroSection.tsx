@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import HomeSection from './HomeSection';
 import ProjectsSection from './ProjectsSection';
 import EngineeringIceberg from './EngineeringIceberg';
@@ -14,18 +14,11 @@ import { useLanguage } from '../language';
 import '../styles/HeroSection.css';
 import '../styles/ProjectsSection.css';
 import '../styles/ScrollRail.css';
+import '../styles/PortfolioMotion.css';
 
 export default function HeroSection({ theme, toggleTheme }: { theme: string; toggleTheme: () => void }) {
   const { t } = useLanguage();
   const heroRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const revealItems = document.querySelectorAll('.reveal-on-scroll');
-    if (!('IntersectionObserver' in window)) { revealItems.forEach(item => item.classList.add('is-visible')); return; }
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }), { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
-    revealItems.forEach(item => observer.observe(item));
-    return () => observer.disconnect();
-  }, []);
 
   return <div className="page-wrap">
     <a className="persistent-logo" href="#home" aria-label={t('ZACKWEB — go to home', 'ZACKWEB — retour à l’accueil')}>

@@ -1,0 +1,211 @@
+.hero-line { display: block; }
+.portrait-orbit svg { display: none; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .page-wrap {
+    --settle: cubic-bezier(.17,.8,.22,1);
+    --uncover: cubic-bezier(.65,0,.19,1);
+    --rise: clamp(12px, 2.1vw, 34px);
+    --beat: 72ms;
+  }
+  [data-arrival='pending']:not(:focus-within) { opacity: 0; }
+
+  /* The type comes up from its baseline as the photographic print opens. */
+  .reference-copy[data-arrival='entered'] .hero-line {
+    transform-origin: 8% 100%;
+    animation: type-impression 850ms var(--settle) backwards;
+    animation-delay: calc(var(--order, 0) * var(--beat));
+  }
+  .hero-line:nth-child(2), .contact-headline > :nth-child(2),
+  .dock-item:nth-child(2), .iceberg-stratum:nth-child(2) { --order: 1; }
+  .hero-line:nth-child(3), .contact-headline > :nth-child(3),
+  .dock-item:nth-child(3), .iceberg-stratum:nth-child(3) { --order: 2; }
+  .hero-line:nth-child(4), .dock-item:nth-child(4), .iceberg-stratum:nth-child(4) { --order: 3; }
+  .dock-item:nth-child(5) { --order: 4; }
+  .dock-item:nth-child(6) { --order: 5; }
+
+  .reference-copy[data-arrival='entered'] .reference-kicker,
+  [data-arrival='entered'] > .sec-tag,
+  .evolution-heading[data-arrival='entered'] .sec-tag,
+  .iceberg-intro[data-arrival='entered'] .iceberg-kicker {
+    animation: ink-across 520ms var(--settle) backwards;
+  }
+  .reference-copy[data-arrival='entered'] p,
+  .reference-copy[data-arrival='entered'] .reference-actions {
+    animation: lift-in 620ms var(--settle) 175ms backwards;
+  }
+  .reference-copy[data-arrival='entered'] .reference-actions { animation-delay: 230ms; }
+  .tech-dock-wrapper[data-arrival='entered'] .dock-item {
+    animation: lift-in 480ms var(--settle) calc(90ms + var(--order, 0) * 45ms) backwards;
+  }
+  .portrait-stage[data-arrival='entered'] .portrait-image-shell {
+    animation: photo-aperture 1000ms var(--uncover) backwards;
+  }
+  .portrait-stage[data-arrival='entered'] .portrait-img {
+    animation: photo-develop 1180ms var(--settle) backwards;
+  }
+  .portrait-stage[data-arrival='entered'] .portrait-photo-card::before {
+    animation: ink-in 700ms ease 300ms backwards;
+  }
+  .portrait-stage[data-arrival='entered'] .portrait-orbit { border-color: transparent; }
+  .portrait-stage[data-arrival='entered'] .portrait-orbit svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: color-mix(in srgb, var(--gold) 76%, transparent);
+    stroke-width: 1px;
+    transform: rotate(-94deg);
+  }
+  .portrait-stage[data-arrival='entered'] .portrait-orbit circle {
+    animation: draw-line 1250ms var(--settle) backwards;
+  }
+  .portrait-stage[data-arrival='entered'] .portrait-orbit::after,
+  .portrait-stage[data-arrival='entered'] .portrait-note {
+    animation: ink-in 620ms ease 300ms backwards;
+  }
+  .portrait-stage[data-arrival='entered'] .portrait-nameplate {
+    animation: seat-label 720ms var(--settle) 360ms backwards;
+  }
+
+  /* A common typographic beat ties the chapter openings together. */
+  [data-arrival='entered'] .sec-title,
+  .iceberg-intro[data-arrival='entered'] h2 {
+    transform-origin: left bottom;
+    animation: type-impression 740ms var(--settle) 40ms backwards;
+  }
+
+  .proj-card[data-arrival='entered'] .gallery-art {
+    animation: print-wipe 760ms var(--uncover) var(--print-delay, 0ms) backwards;
+  }
+  .proj-card[data-arrival='entered'] .gallery-art img {
+    animation: photo-develop 870ms var(--settle) var(--print-delay, 0ms) backwards;
+  }
+  .proj-card[data-arrival='entered'] :is(.gallery-category, h3, .gallery-stack, .confidential-status),
+  .index-list li[data-arrival='entered'] .index-title {
+    animation: lift-in 580ms var(--settle) calc(85ms + var(--print-delay, 0ms)) backwards;
+  }
+  .gallery-art { overflow: hidden; }
+  .iceberg-art[data-arrival='entered'] .iceberg-art-crest img {
+    animation: lift-in 820ms var(--settle) backwards;
+  }
+  .iceberg-art[data-arrival='entered'] .iceberg-art-base img {
+    animation: sound-depth 900ms var(--uncover) 120ms backwards;
+  }
+  .iceberg-strata[data-arrival='entered'] .iceberg-stratum {
+    animation: lift-in 620ms var(--settle) calc(var(--order, 0) * var(--beat) + 140ms) backwards;
+  }
+  .evolution-landscape[data-arrival='entered'] :is(.evolution-route path, .evolution-medallion) {
+    animation: draw-line 1120ms var(--settle) backwards;
+  }
+  .evolution-landscape[data-arrival='entered'] .evolution-illustration {
+    animation: ink-in 670ms ease 140ms backwards;
+  }
+  .evolution-landscape[data-arrival='entered'] .evolution-note {
+    animation: lift-in 650ms var(--settle) var(--stop-delay, 100ms) backwards;
+  }
+  .evolution-medallion:nth-of-type(2), .evolution-tab:nth-of-type(2) { --stop-delay: 190ms; }
+  .evolution-medallion:nth-of-type(3), .evolution-tab:nth-of-type(3) { --stop-delay: 280ms; }
+  .evolution-landscape[data-arrival='entered'] .evolution-medallion { animation-delay: var(--stop-delay, 0ms); }
+
+  .education-tier[data-arrival='entered'] .education-campus {
+    transform-origin: center bottom;
+    animation: raise-campus 880ms var(--settle) backwards;
+  }
+  .education-tier[data-arrival='entered'] .education-leader {
+    animation: ink-across 600ms var(--uncover) 160ms backwards;
+  }
+  .education-tier[data-arrival='entered'] .education-record > :not(.education-leader),
+  .credential-stage[data-arrival='entered'] .credential-information {
+    animation: lift-in 660ms var(--settle) 150ms backwards;
+  }
+  .credential-stage[data-arrival='entered'] .credential-mat {
+    transform-origin: 25% 82%;
+    animation: mount-print 850ms var(--settle) backwards;
+  }
+  .credential-stage[data-arrival='entered'] .credential-ribbon {
+    transform-origin: 50% 0;
+    animation: drop-ribbon 750ms var(--settle) 210ms backwards;
+  }
+  .contact-invite[data-arrival='entered'] .contact-headline > * {
+    animation: type-impression 820ms var(--settle) calc(var(--order, 0) * var(--beat)) backwards;
+  }
+  .contact-invite[data-arrival='entered'] .contact-headline em::after {
+    transform-origin: left center;
+    animation: rule-across 560ms var(--uncover) 340ms backwards;
+  }
+  .contact-portrait[data-arrival='entered'] img { animation: lift-in 980ms var(--settle) backwards; }
+  .contact-memo[data-arrival='entered'] .contact-sheet {
+    transform-origin: 48% 0;
+    animation: pinned-note 1000ms var(--settle) backwards;
+  }
+  .contact-memo[data-arrival='entered'] li::after {
+    animation: ink-across 230ms ease-out var(--tick-delay, 250ms) backwards;
+  }
+  .contact-note-body li:nth-child(2) { --tick-delay: 340ms; }
+  .contact-note-body li:nth-child(3) { --tick-delay: 430ms; }
+  .contact-note-body li:nth-child(4) { --tick-delay: 520ms; }
+
+  /* A focused control is always legible, even on a jump into the section. */
+  [data-arrival]:focus-within :is(.reference-actions, .index-title, .credential-mat, .credential-information, .contact-sheet) {
+    animation: none;
+  }
+
+  @media (min-width: 821px) and (hover: hover) and (pointer: fine) {
+    .proj-card:nth-child(even) { --print-delay: 75ms; }
+    .portrait-photo-card {
+      transform: perspective(1200px) rotateX(calc(var(--portrait-y, 0) * -3deg)) rotateY(calc(var(--portrait-x, 0) * 4deg));
+      transition: transform 300ms ease-out;
+    }
+    .portrait-dot-field {
+      translate: calc(var(--portrait-x, 0) * -5px) calc(var(--portrait-y, 0) * -4px);
+      transition: translate 360ms ease-out;
+    }
+    .portrait-note {
+      translate: calc(var(--portrait-x, 0) * 5px) calc(var(--portrait-y, 0) * 4px);
+      transition: translate 300ms ease-out;
+    }
+    .gallery-art img, .project-case-open svg, .reference-actions svg { transition: transform 360ms var(--settle); }
+    .proj-card:has(.project-case-open:hover) .gallery-art img { transform: scale(1.035); }
+    .project-case-open:hover svg, .reference-actions a:hover svg { transform: translate(2px, -2px); }
+    @supports (animation-timeline: view()) {
+      #home { view-timeline: --hero-exit block; }
+      .hero-right {
+        animation: portrait-drift linear both;
+        animation-timeline: --hero-exit;
+        animation-range: exit 0% exit 100%;
+      }
+    }
+  }
+  @media (max-width: 640px) {
+    .page-wrap { --beat: 44ms; --rise: 11px; }
+  }
+}
+
+@keyframes type-impression {
+  from { opacity: .12; clip-path: inset(0 -5% 95% -5%); transform: perspective(700px) translateY(.48em) rotateX(-18deg); }
+  to { opacity: 1; clip-path: inset(-16% -5% -22% -5%); transform: none; }
+}
+@keyframes photo-aperture {
+  from { clip-path: inset(48% 6% 50% 6% round 18px); }
+  45% { clip-path: inset(16% 1% 14% 1% round 22px); }
+  to { clip-path: inset(0 round 23px); }
+}
+@keyframes photo-develop { from { scale: 1.085; } to { scale: 1; } }
+@keyframes ink-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ink-across { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -3% -10% -3%); } }
+@keyframes draw-line { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes lift-in { from { opacity: 0; translate: 0 var(--rise); } to { opacity: 1; translate: 0 0; } }
+@keyframes seat-label { from { opacity: 0; translate: 0 13px; rotate: 2deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+@keyframes print-wipe {
+  from { clip-path: polygon(0 0, 100% 0, 100% 0, 0 7%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
+@keyframes sound-depth { from { clip-path: inset(0 0 72% 0); } to { clip-path: inset(0); } }
+@keyframes raise-campus { from { clip-path: inset(96% -2% -4% -2%); translate: 0 9px; } to { clip-path: inset(-6% -2% -4% -2%); translate: 0 0; } }
+@keyframes mount-print { from { opacity: 0; transform: perspective(900px) translateY(18px) rotateX(9deg) rotateZ(-2deg); } to { opacity: 1; transform: none; } }
+@keyframes drop-ribbon { from { scale: 1 .5; opacity: 0; } to { scale: 1; opacity: 1; } }
+@keyframes pinned-note { from { opacity: 0; rotate: -5deg; } 57% { opacity: 1; rotate: 1.7deg; } 80% { rotate: -.55deg; } to { rotate: 0deg; } }
+@keyframes rule-across { from { scale: 0 1; } to { scale: 1; } }
+@keyframes portrait-drift { from { translate: 0 0; } to { translate: 0 7vh; } }

@@ -1,3 +1,4 @@
+import { revealOnEntry } from './revealOnEntry';
 import { useEffect, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check, Download, Mail, Scissors } from 'lucide-react';
 import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
@@ -30,7 +31,7 @@ export default function ContactSection() {
   return (
     <StickySection id="contact" className="contact-desk">
       <div className="contact-spread">
-        <div className="contact-invite">
+        <div className="contact-invite" ref={revealOnEntry}>
           <p className="contact-kicker">/ {t('Contact')}</p>
           <h2 className="contact-headline">
             <span>{t('Let’s build', 'Créons')}</span>{' '}
@@ -47,11 +48,11 @@ export default function ContactSection() {
             <a href="https://www.linkedin.com/in/zakaria-oumghar-gl" target="_blank" rel="noreferrer"><FaLinkedinIn />LinkedIn</a>
           </div>
         </div>
-        <div className="contact-portrait" aria-hidden="true">
+        <div className="contact-portrait" aria-hidden="true" ref={revealOnEntry}>
           <i className="contact-orbit" />
           <img src="/assets/contact-desk.webp" width="1254" height="1254" alt="" loading="lazy" decoding="async" />
         </div>
-        <aside className="contact-memo">
+        <aside className="contact-memo" ref={revealOnEntry}>
           <div className="contact-sheet">
             <i className="contact-clip" aria-hidden="true" />
             <div className="contact-note-body">

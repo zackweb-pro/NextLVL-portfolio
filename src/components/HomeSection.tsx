@@ -1,6 +1,7 @@
 import { useLanguage } from '../language';
-import type { RefObject } from 'react';
+import type { PointerEvent, RefObject } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { revealOnEntry } from './revealOnEntry';
 import '../styles/HeroSection.css';
 
 type HomeSectionProps = { heroRef: RefObject<HTMLElement | null> };
@@ -13,6 +14,19 @@ const tech = [
   { src: '/assets/postgres-logo.png', label: 'PostgreSQL', cat: 'Database' },
   { src: '/assets/Docker_logo.webp', label: 'Docker', cat: 'DevOps' },
 ];
+
+function tiltPortrait(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== 'mouse' || !matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+  const stage = event.currentTarget;
+  const bounds = stage.getBoundingClientRect();
+  stage.style.setProperty('--portrait-x', ((event.clientX - bounds.left) / bounds.width * 2 - 1).toFixed(3));
+  stage.style.setProperty('--portrait-y', ((event.clientY - bounds.top) / bounds.height * 2 - 1).toFixed(3));
+}
+
+function restPortrait(event: PointerEvent<HTMLDivElement>) {
+  event.currentTarget.style.removeProperty('--portrait-x');
+  event.currentTarget.style.removeProperty('--portrait-y');
+}
 
 export default function HomeSection({ heroRef }: HomeSectionProps) {
   const { t } = useLanguage();
@@ -33,15 +47,15 @@ export default function HomeSection({ heroRef }: HomeSectionProps) {
 
       <div className="hero-layout">
         <div className="hero-left">
-          <div className="reference-copy">
+          <div className="reference-copy" ref={revealOnEntry}>
             <div className="reference-kicker">
               <span className="kicker-pulse" /> {t("Delivery software engineer")}
             </div>
             <h1>
-              {t("Building digital")}<br />
-              <em>{t("experiences")}</em><br />
-              {t("that make you")}<br />
-              {t("go woooow!")}
+              <span className="hero-line">{t("Building digital")}</span>{' '}
+              <span className="hero-line"><em>{t("experiences")}</em></span>{' '}
+              <span className="hero-line">{t("that make you")}</span>{' '}
+              <span className="hero-line">{t("go woooow!")}</span>
             </h1>
             <p>
               {t("Specialized in high-performance web systems, resilient APIs,")}<br className="desktop-break" />
@@ -57,7 +71,7 @@ export default function HomeSection({ heroRef }: HomeSectionProps) {
             </div>
           </div>
 
-          <div className="tech-dock-wrapper">
+          <div className="tech-dock-wrapper" ref={revealOnEntry}>
             <div className="tech-dock-label">{t("Tech stack & core tooling")}</div>
             <div className="tech-dock">
               {tech.map(({ src, label, cat }) => (
@@ -76,9 +90,13 @@ export default function HomeSection({ heroRef }: HomeSectionProps) {
         </div>
 
         <div className="hero-right">
-          <div className="portrait-stage">
+          <div className="portrait-stage" ref={revealOnEntry} onPointerMove={tiltPortrait} onPointerLeave={restPortrait}>
             <div className="portrait-dot-field" aria-hidden="true" />
-            <div className="portrait-orbit" aria-hidden="true" />
+            <div className="portrait-orbit" aria-hidden="true">
+              <svg viewBox="0 0 100 100" focusable="false">
+                <circle cx="50" cy="50" r="49.6" pathLength="1" vectorEffect="non-scaling-stroke" />
+              </svg>
+            </div>
 
             <div className="portrait-note" aria-hidden="true">
               <span>ENSIAS</span>

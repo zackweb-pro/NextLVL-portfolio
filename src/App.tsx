@@ -12,7 +12,7 @@ function App() {
   const [theme, setTheme] = useState<Theme>(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   const requestedTheme = useRef(theme);
   const followsSystem = useRef(true);
-  const [showContent, setShowContent] = useState(false);
+  const [showContent, setShowContent] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [language, setLanguage] = useState(initialLanguage);
 
   const changeLanguage = useCallback((next: Language) => {

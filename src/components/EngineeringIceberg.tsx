@@ -1,3 +1,4 @@
+import { revealOnEntry } from './revealOnEntry';
 import { useLanguage } from '../language';
 import { useEffect, useRef, type PointerEvent } from 'react';
 import { ArrowUpRight, Braces, CodeXml, Database, Network, PanelTop, Server } from 'lucide-react';
@@ -102,7 +103,7 @@ export default function EngineeringIceberg() {
   return (
     <section id="engineering" className="iceberg-section" ref={sectionRef} aria-labelledby="iceberg-heading">
       <div className="iceberg-layout">
-        <header className="iceberg-intro">
+        <header className="iceberg-intro" ref={revealOnEntry}>
           <svg className="iceberg-type-defs" width="0" height="0" aria-hidden="true" focusable="false">
             <defs>
               <filter id="iceberg-type-outline" colorInterpolationFilters="sRGB">
@@ -134,7 +135,7 @@ export default function EngineeringIceberg() {
         >
           <div className="iceberg-orbits" aria-hidden="true"><i /></div>
           <div className="iceberg-model" ref={modelRef}>
-            <div className="iceberg-art" aria-hidden="true">
+            <div className="iceberg-art" aria-hidden="true" ref={revealOnEntry}>
               {['crest', 'base'].map(part => (
                 <div className={`iceberg-art-slice iceberg-art-${part}`} key={part}>
                   <img src="/assets/engineering-iceberg.webp" width="1122" height="1402" alt="" loading="lazy" decoding="async" draggable={false} />
@@ -146,7 +147,7 @@ export default function EngineeringIceberg() {
               <PanelTop className="iceberg-layer-icon" strokeWidth={1.55} aria-hidden="true" />
               <span>UI &amp; UX</span>
             </div>
-            <ul className="iceberg-strata">
+            <ul className="iceberg-strata" ref={revealOnEntry}>
               {layers.map(({ Icon, label, keywords }) => (
                 <li className="iceberg-stratum iceberg-layer" key={label}>
                   <div className="iceberg-stratum-heading">
