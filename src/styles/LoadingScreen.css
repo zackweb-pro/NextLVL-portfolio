@@ -5,76 +5,87 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--hero-bg);
-  opacity: 1;
-  visibility: visible;
-  transition:
-    opacity 0.65s ease,
-    visibility 0.65s ease;
+  color: var(--hero-fg);
 }
 
-.loader-container.exit-active {
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
+.signature-paper {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 52%, transparent 34%, #a97a3820 120%), var(--hero-bg);
 }
 
-.logo-animation-frame {
+.signature-stage {
   position: relative;
-  width: min(56vw, 680px);
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
+  width: min(95vw, 950px);
+  height: auto;
+  overflow: visible;
 }
 
-.logo-lottie {
-  width: 100%;
-  height: 100%;
+.signature-compose { animation: signature-slide 400ms 500ms linear both; }
+.signature-mark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: signature-focus 467ms linear both;
 }
 
-.loader-filter-defs {
-  position: absolute;
-  pointer-events: none;
+.signature-letters path {
+  fill: currentColor;
+  stroke: var(--gold);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  animation: signature-letter 340ms cubic-bezier(.16,.76,.2,1) both;
 }
 
-.loader-dark-ink-color {
-  flood-color: var(--hero-fg);
+.signature-rule {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  opacity: .66;
+  animation: signature-rule 560ms 820ms cubic-bezier(.34,.03,.21,1) both;
 }
 
-[data-theme="dark"] .logo-lottie > svg {
-  filter: url("#loader-dark-ink");
+.app[data-intro="landing"] .loader-container { pointer-events: none; }
+.app[data-intro="landing"] .signature-paper { animation: signature-paper-lift 480ms ease-in-out both; }
+.app[data-intro="landing"] .signature-stage { animation: signature-dismiss 245ms ease-in both; }
+.app[data-intro="landing"] .persistent-logo { z-index: 10000; }
+.app[data-intro="landing"] .persistent-logo-mark > img { transform-origin: 0 0; }
+.app[data-intro="landing"] .hero-brand-tail { animation: signature-brand 340ms 320ms ease-out both; }
+
+@keyframes signature-focus {
+  0% { transform: scale(3.15); opacity: 0; }
+  14% { transform: scale(2.65); opacity: .42; }
+  29% { transform: scale(2.09); opacity: .8; }
+  43% { transform: scale(1.63); opacity: 1; }
+  57% { transform: scale(1.32); }
+  79% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
 }
 
-.watermark-cover {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  width: 15%;
-  height: 10%;
-  background: var(--hero-bg);
-  pointer-events: none;
+@keyframes signature-slide {
+  0% { transform: translateX(226px); }
+  8% { transform: translateX(210px); }
+  25% { transform: translateX(134px); }
+  42% { transform: translateX(67px); }
+  58% { transform: translateX(29px); }
+  75% { transform: translateX(9px); }
+  92% { transform: translateX(1px); }
+  100% { transform: translateX(0); }
 }
 
-.loader-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+@keyframes signature-letter {
+  from { opacity: 0; transform: translateX(34px); }
+  to { opacity: 1; transform: translateX(0); }
 }
-
-@media (max-width: 700px) {
-  .logo-animation-frame {
-    width: min(84vw, 560px);
-  }
+@keyframes signature-rule {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .loader-container {
-    transition-duration: 0.15s;
-  }
+@keyframes signature-paper-lift { to { opacity: 0; } }
+@keyframes signature-dismiss { to { opacity: 0; transform: translateY(-5px); } }
+@keyframes signature-brand {
+  from { opacity: 0; clip-path: inset(-50% 100% -50% -10%); }
+  to { opacity: 1; clip-path: inset(-50% -10% -50% -10%); }
 }

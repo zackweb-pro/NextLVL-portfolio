@@ -476,7 +476,7 @@ export default function ScrollRail() {
       <nav className="instrument-characters" aria-label={t("Page sections")}>
         <img
           className="instrument-hero-mark"
-          src="/assets/zackweb-logo.png"
+          src="/assets/zackweb-mark.webp"
           alt=""
           aria-hidden="true"
           ref={heroMarkCloneRef}

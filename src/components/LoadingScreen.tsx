@@ -1,75 +1,72 @@
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { signaturePaths } from '../assets/signaturePaths';
 import { useLanguage } from '../language';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LottieLight } from 'lottie-react';
 import '../styles/LoadingScreen.css';
 
-type LoadingScreenProps = { onComplete: () => void };
-
-const ANIMATION_PATH = '/assets/logo-animation/zackweb-animation.json';
-
-const LoadingScreen = ({ onComplete }: LoadingScreenProps) => {
-  const { t } = useLanguage();
-  const [isExiting, setIsExiting] = useState(false);
-  const hasCompleted = useRef(false);
-  const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const finishLoading = useCallback(() => {
-    if (hasCompleted.current) return;
-
-    hasCompleted.current = true;
-    setIsExiting(true);
-    exitTimer.current = setTimeout(onComplete, 650);
-  }, [onComplete]);
-
-  const subscriptions = useMemo(
-    () => ({
-      complete: finishLoading,
-      error: finishLoading,
-    }),
-    [finishLoading],
-  );
-
-  useEffect(
-    () => () => {
-      if (exitTimer.current) clearTimeout(exitTimer.current);
-    },
-    [],
-  );
-
-  return (
-    <div
-      className={`loader-container ${isExiting ? 'exit-active' : ''}`}
-      role="status"
-      aria-label={t('Loading Zackweb portfolio')}
-    >
-      <svg className="loader-filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id="loader-dark-ink" colorInterpolationFilters="sRGB">
-            {/* Bright pixels become transparent. Keep the source alpha for empty frames. */}
-            <feColorMatrix
-              type="matrix"
-              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.24 -0.80 -0.08 0 1.06"
-              result="inkMask"
-            />
-            <feComposite in="inkMask" in2="SourceAlpha" operator="in" result="visibleInk" />
-            <feFlood className="loader-dark-ink-color" result="themeInk" />
-            <feComposite in="themeInk" in2="visibleInk" operator="in" />
-          </filter>
-        </defs>
-      </svg>
-      <div className="logo-animation-frame">
-        <LottieLight
-          src={ANIMATION_PATH}
-          autoplay
-          loop={false}
-          subscriptions={subscriptions}
-          className="logo-lottie"
-        />
-        <div className="watermark-cover" aria-hidden="true" />
-      </div>
-      <span className="loader-label">{t('Loading portfolio')}</span>
-    </div>
-  );
+type LoadingScreenProps = {
+  landing: boolean;
+  onReveal: () => void;
+  onComplete: () => void;
 };
 
-export default LoadingScreen;
+export default function LoadingScreen({ landing, onReveal, onComplete }: LoadingScreenProps) {
+  const { t } = useLanguage();
+  const sourceMark = useRef<SVGImageElement>(null);
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const respectMotion = () => { if (preference.matches) onComplete(); };
+    respectMotion();
+    preference.addEventListener('change', respectMotion);
+    const timer = window.setTimeout(onReveal, 1510);
+    return () => {
+      window.clearTimeout(timer);
+      preference.removeEventListener('change', respectMotion);
+    };
+  }, [onReveal, onComplete]);
+
+  useLayoutEffect(() => {
+    if (!landing) return;
+    const source = sourceMark.current;
+    const target = document.querySelector<HTMLImageElement>('.persistent-logo-mark > img');
+    const atHome = !window.location.hash || window.location.hash === '#home';
+    let flight: Animation | undefined;
+    if (source && target?.animate && atHome && window.scrollY < 12) {
+      const from = source.getBoundingClientRect();
+      const to = target.getBoundingClientRect();
+      if (from.width && to.width) {
+        // Move the real header image so its final position follows the responsive layout.
+        flight = target.animate([
+          { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` },
+          { transform: 'none' },
+        ], { duration: 700, easing: 'cubic-bezier(.46,.02,.14,1)', fill: 'both' });
+        source.style.visibility = 'hidden';
+      }
+    }
+    const timer = window.setTimeout(onComplete, 710);
+    return () => {
+      window.clearTimeout(timer);
+      flight?.cancel();
+      if (source) source.style.removeProperty('visibility');
+    };
+  }, [landing, onComplete]);
+
+  return (
+    <div className="loader-container" role="status" aria-label={t('Loading Zackweb portfolio')}>
+      <div className="signature-paper" aria-hidden="true" />
+      <svg className="signature-stage" viewBox="32 220 1280 280" aria-hidden="true" focusable="false">
+        <g className="signature-compose">
+          <image ref={sourceMark} className="signature-mark" href="/assets/zackweb-mark.webp"
+            x="174" y="310" width="166" height="93.375" />
+          <g className="signature-letters">
+            {signaturePaths.map((outline, index) => (
+              <path key={outline} d={outline} fillRule="evenodd"
+                style={{ animationDelay: `${550 + index * 45}ms` }} />
+            ))}
+          </g>
+        </g>
+        <path className="signature-rule" pathLength="1" d="M194 442 Q556 437 863 440 T1147 439" />
+      </svg>
+    </div>
+  );
+}

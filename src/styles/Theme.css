@@ -21,7 +21,7 @@
 
 [data-theme="dark"] ::selection { background: var(--gold); color: var(--surface-fg); }
 [data-theme="dark"] :is(a, button, input):focus-visible { outline-color: var(--gold); }
-[data-theme="dark"] :is(.persistent-logo img, .instrument-hero-mark) {
+[data-theme="dark"] :is(.persistent-logo img, .instrument-hero-mark, .signature-mark) {
   filter: grayscale(1) invert(1) brightness(1.25);
 }
 [data-theme="dark"] .glass-menu {

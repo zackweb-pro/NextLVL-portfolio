@@ -23,7 +23,7 @@ export default function HeroSection({ theme, toggleTheme }: { theme: string; tog
   return <div className="page-wrap">
     <a className="persistent-logo" href="#home" aria-label={t('ZACKWEB — go to home', 'ZACKWEB — retour à l’accueil')}>
       <span className="persistent-logo-mark" aria-hidden="true">
-        <img src="/assets/zackweb-logo.png" alt="" />
+        <img src="/assets/zackweb-mark.webp" width="768" height="432" alt="" />
         <span className="hero-brand-proxies">
           <span className="hero-zackweb-character">Z</span>
           <span className="hero-zackweb-character">A</span>

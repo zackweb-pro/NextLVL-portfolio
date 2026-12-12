@@ -7,13 +7,16 @@ import './styles/global.css';
 import './styles/Theme.css';
 
 type Theme = 'light' | 'dark';
+type IntroPhase = 'signature' | 'landing' | 'done';
 
 function App() {
   const [theme, setTheme] = useState<Theme>(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   const requestedTheme = useRef(theme);
   const followsSystem = useRef(true);
-  const [showContent, setShowContent] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [intro, setIntro] = useState<IntroPhase>(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'done' : 'signature');
   const [language, setLanguage] = useState(initialLanguage);
+  const revealHero = useCallback(() => setIntro(phase => phase === 'signature' ? 'landing' : phase), []);
+  const finishIntro = useCallback(() => setIntro('done'), []);
 
   const changeLanguage = useCallback((next: Language) => {
     rememberLanguage(next);
@@ -72,9 +75,9 @@ function App() {
 
   return (
     <LanguageContext.Provider value={locale}>
-      <div className="app">
-        {!showContent && <LoadingScreen onComplete={() => setShowContent(true)} />}
-        {showContent && <HeroSection theme={theme} toggleTheme={toggleTheme} />}
+      <div className="app" data-intro={intro}>
+        {intro !== 'done' && <LoadingScreen landing={intro === 'landing'} onReveal={revealHero} onComplete={finishIntro} />}
+        {intro !== 'signature' && <HeroSection theme={theme} toggleTheme={toggleTheme} />}
       </div>
     </LanguageContext.Provider>
   );
