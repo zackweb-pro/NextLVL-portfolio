@@ -62,16 +62,23 @@ const letters = {
        Q58 41 65 44 C62 32 58 19 62 15 Z`,
 } as const;
 
-export const signatureLetters = [
-  { shape: letters.K, x: 340 },
-  { shape: letters.A, x: 414 },
-  { shape: letters.R, x: 478 },
-  { shape: letters.I, x: 573 },
-  { shape: letters.A, x: 622 },
-  { shape: letters.O, x: 716 },
-  { shape: letters.U, x: 782 },
-  { shape: letters.M, x: 845 },
-  { shape: letters.GH, x: 943 },
-  { shape: letters.A, x: 1070 },
-  { shape: letters.R, x: 1135 },
+// The nib follows the middle of each stroke. The outline supplies its changing width.
+const nib = {
+  K: 'M6 9 C-3 24 24 64 15 76 L13 43 Q39 30 51 8 Q35 33 15 42 C32 41 56 79 70 70',
+  A: 'M34 31 C50 37 65 8 43 10 C14 9 -10 65 13 72 Q32 79 45 56 L50 36 C40 51 44 77 63 71',
+  R: 'M45 17 C26 33 70 76 45 77 C17 76 -6 38 9 16 C27 -8 76 6 75 26 Q75 39 48 39 C65 37 90 80 106 71',
+  I: 'M44 54 C21 66 -9 39 4 17 C22 -6 21 32 24 58 Q24 70 27 74',
+  O: 'M24 10 C-4 29 -6 76 29 73 C64 74 69 11 39 13 Q24 13 17 31',
+  U: 'M1 12 C14 5 4 66 27 72 Q42 77 46 51 L43 26 C38 41 47 75 65 71',
+  M: 'M1 12 C17 9 15 60 18 73 L16 29 C26 0 40 18 42 72 Q49 40 58 19 C56 49 67 80 92 69',
+  GH: 'M32 30 C46 34 66 6 45 10 C16 10 -11 65 13 72 Q35 78 49 51 L54 34 C44 50 52 101 66 100 L65 12 Q63 27 72 73 L70 50 L52 42 Q93 59 119 56 L101 56 L93 7 Q93 32 103 74',
+} as const;
+
+const positions = [
+  ['K', 340], ['A', 414], ['R', 478], ['I', 573], ['A', 622],
+  ['O', 716], ['U', 782], ['M', 845], ['GH', 943], ['A', 1070], ['R', 1135],
 ] as const;
+
+export const signatureLetters = positions.map(([letter, x]) => ({
+  shape: letters[letter], nib: nib[letter], x,
+}));

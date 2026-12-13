@@ -21,16 +21,26 @@
   overflow: visible;
 }
 
-.signature-compose { animation: signature-slide 420ms 480ms cubic-bezier(.45,0,.16,1) backwards; }
+.signature-compose { animation: signature-slide 440ms 330ms cubic-bezier(.5,0,.18,1) backwards; }
 .signature-mark {
   transform-box: fill-box;
   transform-origin: center;
-  animation: signature-focus 467ms linear backwards;
+  animation: signature-focus 430ms cubic-bezier(.18,.74,.24,1) backwards;
 }
 
-.signature-letters path {
+.signature-nib {
+  fill: none;
+  stroke: white;
+  stroke-width: 20;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: signature-write 345ms cubic-bezier(.35,.06,.29,1) var(--pen-delay) backwards;
+}
+
+.signature-ink {
   fill: currentColor;
-  animation: signature-letter 340ms cubic-bezier(.16,.76,.2,1) backwards;
+  animation: signature-ink-set 430ms ease-out var(--pen-delay) backwards;
 }
 
 [data-theme="dark"] .signature-letters { color: #fafafa; }
@@ -43,13 +53,9 @@
 .app[data-intro="landing"] .hero-brand-tail { animation: signature-brand 340ms 320ms ease-out both; }
 
 @keyframes signature-focus {
-  0% { transform: scale(3.15); opacity: 0; }
-  14% { transform: scale(2.65); opacity: .42; }
-  29% { transform: scale(2.09); opacity: .8; }
-  43% { transform: scale(1.63); opacity: 1; }
-  57% { transform: scale(1.32); }
-  79% { transform: scale(1.1); }
-  100% { transform: scale(1); opacity: 1; }
+  from { transform: scale(2.15); opacity: 0; }
+  55% { opacity: 1; }
+  to { transform: none; opacity: 1; }
 }
 
 @keyframes signature-slide {
@@ -57,9 +63,14 @@
   to { transform: none; }
 }
 
-@keyframes signature-letter {
-  from { opacity: 0; transform: translateX(34px); }
-  to { opacity: 1; transform: translateX(0); }
+@keyframes signature-write {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  2% { opacity: 1; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes signature-ink-set {
+  from { fill: var(--gold); }
+  to { fill: currentColor; }
 }
 @keyframes signature-paper-lift { to { opacity: 0; } }
 @keyframes signature-dismiss { to { opacity: 0; transform: translateY(-5px); } }
