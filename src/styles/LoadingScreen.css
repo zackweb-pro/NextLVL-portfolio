@@ -11,41 +11,29 @@
 .signature-paper {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 52%, transparent 34%, #a97a3820 120%), var(--hero-bg);
+  background: var(--hero-bg);
 }
 
 .signature-stage {
   position: relative;
-  width: min(95vw, 950px);
+  width: min(95vw, calc(56vw + 140px), 880px);
   height: auto;
   overflow: visible;
 }
 
-.signature-compose { animation: signature-slide 400ms 500ms linear both; }
+.signature-compose { animation: signature-slide 420ms 480ms cubic-bezier(.45,0,.16,1) backwards; }
 .signature-mark {
   transform-box: fill-box;
   transform-origin: center;
-  animation: signature-focus 467ms linear both;
+  animation: signature-focus 467ms linear backwards;
 }
 
 .signature-letters path {
   fill: currentColor;
-  stroke: var(--gold);
-  stroke-width: 1.25;
-  stroke-linejoin: round;
-  paint-order: stroke fill;
-  animation: signature-letter 340ms cubic-bezier(.16,.76,.2,1) both;
+  animation: signature-letter 340ms cubic-bezier(.16,.76,.2,1) backwards;
 }
 
-.signature-rule {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  opacity: .66;
-  animation: signature-rule 560ms 820ms cubic-bezier(.34,.03,.21,1) both;
-}
+[data-theme="dark"] .signature-letters { color: #fafafa; }
 
 .app[data-intro="landing"] .loader-container { pointer-events: none; }
 .app[data-intro="landing"] .signature-paper { animation: signature-paper-lift 480ms ease-in-out both; }
@@ -65,23 +53,13 @@
 }
 
 @keyframes signature-slide {
-  0% { transform: translateX(226px); }
-  8% { transform: translateX(210px); }
-  25% { transform: translateX(134px); }
-  42% { transform: translateX(67px); }
-  58% { transform: translateX(29px); }
-  75% { transform: translateX(9px); }
-  92% { transform: translateX(1px); }
-  100% { transform: translateX(0); }
+  from { transform: translateX(455px); }
+  to { transform: none; }
 }
 
 @keyframes signature-letter {
   from { opacity: 0; transform: translateX(34px); }
   to { opacity: 1; transform: translateX(0); }
-}
-@keyframes signature-rule {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
 }
 @keyframes signature-paper-lift { to { opacity: 0; } }
 @keyframes signature-dismiss { to { opacity: 0; transform: translateY(-5px); } }

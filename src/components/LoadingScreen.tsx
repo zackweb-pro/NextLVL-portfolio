@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { signaturePaths } from '../assets/signaturePaths';
+import { signatureLetters } from '../assets/signaturePaths';
 import { useLanguage } from '../language';
 import '../styles/LoadingScreen.css';
 
@@ -54,18 +54,18 @@ export default function LoadingScreen({ landing, onReveal, onComplete }: Loading
   return (
     <div className="loader-container" role="status" aria-label={t('Loading Zackweb portfolio')}>
       <div className="signature-paper" aria-hidden="true" />
-      <svg className="signature-stage" viewBox="32 220 1280 280" aria-hidden="true" focusable="false">
+      <svg className="signature-stage" viewBox="72 224 1280 280" aria-hidden="true" focusable="false">
         <g className="signature-compose">
           <image ref={sourceMark} className="signature-mark" href="/assets/zackweb-mark.webp"
             x="174" y="310" width="166" height="93.375" />
           <g className="signature-letters">
-            {signaturePaths.map((outline, index) => (
-              <path key={outline} d={outline} fillRule="evenodd"
-                style={{ animationDelay: `${550 + index * 45}ms` }} />
+            {signatureLetters.map(({ shape, x }, index) => (
+              <g key={x} transform={`translate(${x} 318)`}>
+                <path d={shape} fillRule="evenodd" style={{ animationDelay: `${550 + index * 45}ms` }} />
+              </g>
             ))}
           </g>
         </g>
-        <path className="signature-rule" pathLength="1" d="M194 442 Q556 437 863 440 T1147 439" />
       </svg>
     </div>
   );
