@@ -1,7 +1,8 @@
 import { revealOnEntry } from './revealOnEntry';
 import { useLanguage } from '../language';
 import { useEffect, useRef, type PointerEvent } from 'react';
-import { ArrowUpRight, Braces, CodeXml, Database, Network, PanelTop, Server } from 'lucide-react';
+import { Braces, CodeXml, Database, Network, PanelTop, Server } from 'lucide-react';
+import IcebergDive from './IcebergDive';
 import '../styles/EngineeringIceberg.css';
 
 const layers = [
@@ -102,8 +103,8 @@ export default function EngineeringIceberg() {
 
   return (
     <section id="engineering" className="iceberg-section" ref={sectionRef} aria-labelledby="iceberg-heading">
-      <div className="iceberg-layout">
-        <header className="iceberg-intro" ref={revealOnEntry}>
+      <IcebergDive
+        intro={<>
           <svg className="iceberg-type-defs" width="0" height="0" aria-hidden="true" focusable="false">
             <defs>
               <filter id="iceberg-type-outline" colorInterpolationFilters="sRGB">
@@ -115,9 +116,8 @@ export default function EngineeringIceberg() {
           <span className="iceberg-kicker">{t("Engineering depth")}</span>
           <h2 id="iceberg-heading">{t("Below the")} <em>{t("waterline.")}</em></h2>
           <p>{t("I design the systems behind each interaction, from how requests move between services to how data stays consistent.")}</p>
-          <a className="iceberg-work-link" href="#projects">{t("Explore the build")} <ArrowUpRight size={17} aria-hidden="true" /></a>
-        </header>
-        <div
+        </>}
+        illustration={<div
           className="iceberg-water"
           role="group"
           aria-label={t("Rotate the iceberg by dragging horizontally or using the left and right arrow keys.")}
@@ -161,8 +161,8 @@ export default function EngineeringIceberg() {
           </div>
           <span className="iceberg-tip-note" aria-hidden="true">{t("Visible tip")}</span>
           <span className="iceberg-depth-note" aria-hidden="true">{t("Engineering")}<br />{t("beneath")}</span>
-        </div>
-      </div>
+        </div>}
+      />
     </section>
   );
 }

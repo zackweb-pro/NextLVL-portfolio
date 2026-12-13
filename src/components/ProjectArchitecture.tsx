@@ -1,7 +1,8 @@
 import { useLanguage } from '../language';
 import { useEffect, useId, useRef, useState, type PointerEvent, type CSSProperties } from 'react';
-import { Cloud, Database, Grip, Layers3, Maximize2, Minimize2, Minus, Monitor, Plus, Server } from 'lucide-react';
+import { Cloud, Database, Grip, Layers3, Maximize2, Minimize2, Minus, Monitor, Play, Plus, Server } from 'lucide-react';
 import type { ArchitectureEdge, ArchitectureNode, Project } from '../data/projectCaseStudies';
+import { ourBusWayTrace } from '../data/ourBusWayTrace';
 
 const MAP_WIDTH = 1300;
 const MAP_HEIGHT = 560;
@@ -44,6 +45,7 @@ export default function ProjectArchitecture({ project }: { project: Project }) {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [view, setView] = useState<'map' | 'list'>('map');
+  const [replay, setReplay] = useState(0);
   const canvasRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef({ active: false, x: 0, y: 0, left: 0, top: 0 });
   const markerId = useId().replace(/:/g, '');
@@ -55,6 +57,7 @@ export default function ProjectArchitecture({ project }: { project: Project }) {
   const scale = fitted === true || (fitted === 'auto' && canvasWidth >= 820) ? Math.min(canvasWidth / MAP_WIDTH, 1.15) : zoom;
   const mapWidth = MAP_WIDTH * scale;
   const hasOverflow = mapWidth > canvasWidth + 2;
+  const trace = project.slug === ourBusWayTrace?.slug ? ourBusWayTrace : null;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -94,6 +97,18 @@ export default function ProjectArchitecture({ project }: { project: Project }) {
     return `${t(lookup.get(edge.from)?.label ?? '')} → ${t(lookup.get(edge.to)?.label ?? '')}: ${t(edge.label)}`;
   }
 
+  function selectNode(id: string) {
+    setSelectedId(id);
+    setReplay(0);
+  }
+
+  function replayRequest() {
+    setView('map');
+    setFitted(true);
+    setReplay(value => value + 1);
+    canvasRef.current?.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+  }
+
   return (
     <div className={`case-architecture ${expanded ? 'is-expanded' : ''}`} onKeyDown={event => { if (expanded && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setExpanded(false); } }}>
       <div className="architecture-toolbar">
@@ -101,7 +116,7 @@ export default function ProjectArchitecture({ project }: { project: Project }) {
         <div className="architecture-controls">
         <div className="architecture-mode" aria-label={t("Architecture view")}>
           <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>{t("Map")}</button>
-          <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>{t("Components")}</button>
+          <button type="button" aria-pressed={view === 'list'} onClick={() => { setView('list'); setReplay(0); }}>{t("Components")}</button>
         </div>
         {view === 'map' && <div className="architecture-zoom">
           <button type="button" aria-label={t("Zoom out")} disabled={scale <= 0.4} onClick={() => changeZoom(-0.15)}><Minus size={16} /></button>
@@ -109,6 +124,7 @@ export default function ProjectArchitecture({ project }: { project: Project }) {
           <button type="button" aria-label={t("Zoom in")} disabled={scale >= 1.75} onClick={() => changeZoom(0.15)}><Plus size={16} /></button>
           <button className="architecture-fit" type="button" aria-label={t("Fit diagram to view")} onClick={() => { setFitted(true); canvasRef.current?.scrollTo({ left: 0, top: 0 }); }}>{t("Fit")}</button>
         </div>}
+        {trace && <button className="architecture-replay" type="button" onClick={replayRequest}><Play size={14} aria-hidden="true" /> {t('Replay the request', 'Rejouer la requête')}</button>}
         <button className="architecture-expand" type="button" aria-label={t(expanded ? 'Collapse architecture' : 'Expand architecture')} aria-pressed={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
         </div>
       </div>
@@ -130,10 +146,20 @@ export default function ProjectArchitecture({ project }: { project: Project }) {
             const active = edge.from === selectedId || edge.to === selectedId;
             return <path key={`${edge.from}-${edge.to}-${index}`} className={`architecture-edge ${active ? 'is-connected' : ''} ${edge.kind ? `is-${edge.kind}` : ''}`} d={connectionPath(from, to)} markerEnd={`url(#${markerId})`}><title>{edgeTitle(edge)}</title></path>;
           })}
+          {trace && replay > 0 && <g key={replay} aria-hidden="true">
+            {trace.edges.map((edge, index) => {
+              const path = connectionPath(trace.nodes[index], trace.nodes[index + 1]);
+              const timing = { '--request-delay': `${index * 460}ms` } as CSSProperties;
+              return <g key={edge.to} style={timing}>
+                <path className="architecture-request-trail" d={path} pathLength={1} />
+                <path className="architecture-request-pulse" d={path} pathLength={1} />
+              </g>;
+            })}
+          </g>}
           {architecture.nodes.map(node => {
             const { x, y } = point(node);
             const Icon = icons[node.kind];
-            return <g key={node.id} transform={`translate(${x},${y})`} className={`architecture-node ${node.id === selectedId ? 'is-selected' : ''} ${related.has(node.id) ? 'is-related' : ''} ${node.kind === 'external' ? 'is-external' : ''}`} role="button" tabIndex={0} aria-label={`${t(node.label)}. ${t(node.technology)}`} aria-pressed={node.id === selectedId} aria-controls={inspectorId} onClick={() => setSelectedId(node.id)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedId(node.id); } }}>
+            return <g key={node.id} transform={`translate(${x},${y})`} className={`architecture-node ${node.id === selectedId ? 'is-selected' : ''} ${related.has(node.id) ? 'is-related' : ''} ${node.kind === 'external' ? 'is-external' : ''}`} role="button" tabIndex={0} aria-label={`${t(node.label)}. ${t(node.technology)}`} aria-pressed={node.id === selectedId} aria-controls={inspectorId} onClick={() => selectNode(node.id)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectNode(node.id); } }}>
               <rect width={NODE_WIDTH} height={NODE_HEIGHT} rx="14" filter={`url(#${markerId}-shadow)`} />
               <rect className="architecture-icon-bg" x="18" y="16" width="34" height="34" rx="10" />
               <Icon x={26} y={24} width={18} height={18} strokeWidth={1.4} />
@@ -146,14 +172,17 @@ export default function ProjectArchitecture({ project }: { project: Project }) {
       </div> : <div className="architecture-component-list">
         {architecture.nodes.map(node => {
           const Icon = icons[node.kind];
-          return <button type="button" key={node.id} className={node.id === selectedId ? 'is-selected' : ''} onClick={() => setSelectedId(node.id)} aria-pressed={node.id === selectedId}><Icon size={19} /><span><strong>{t(node.label)}</strong><small>{t(node.technology)}</small></span></button>;
+          return <button type="button" key={node.id} className={node.id === selectedId ? 'is-selected' : ''} onClick={() => selectNode(node.id)} aria-pressed={node.id === selectedId}><Icon size={19} /><span><strong>{t(node.label)}</strong><small>{t(node.technology)}</small></span></button>;
         })}
       </div>}
 
       {view === 'map' && <div className={`architecture-panbar ${hasOverflow ? '' : 'is-fitted'}`}><span><Grip size={15} /> {t(hasOverflow ? 'Drag to explore' : 'The complete system')}</span><input type="range" min="0" max="100" step="0.1" value={hasOverflow ? scrollProgress : 0} disabled={!hasOverflow} aria-label={t("Horizontal diagram position")} style={{ '--pan-thumb': `${Math.max(12, Math.min(100, canvasWidth / mapWidth * 100))}%` } as CSSProperties} onChange={event => { const canvas = canvasRef.current; if (canvas) canvas.scrollLeft = Number(event.target.value) / 100 * (canvas.scrollWidth - canvas.clientWidth); }} /><span className="architecture-legend"><i /> {t("Request / data")} <i className="is-dashed" /> {t("Async / external")}</span></div>}
+      {trace && <div className="architecture-request-status" aria-live="polite">
+        {replay > 0 && <p>{t('Ticketing request', 'Requête de billetterie')} <span>{trace.nodes.map(node => t(node.label)).join(' → ')}</span></p>}
+      </div>}
       <div className="architecture-inspector" id={inspectorId} aria-live="polite" aria-atomic="true">
         <div><span className="architecture-inspector-label">{t("Explore the component")}</span><h4>{t(selected.label)}</h4><span className="architecture-inspector-tech">{t(selected.technology)}</span></div>
-        <div><p>{t(selected.detail)}</p>{connected.length > 0 && <ul>{connected.map((edge, index) => { const other = lookup.get(edge.from === selected.id ? edge.to : edge.from); return <li key={index}><button type="button" onClick={() => other && setSelectedId(other.id)}><span>{t(edge.label)}</span>{other && t(other.label)}</button></li>; })}</ul>}</div>
+        <div><p>{t(selected.detail)}</p>{connected.length > 0 && <ul>{connected.map((edge, index) => { const other = lookup.get(edge.from === selected.id ? edge.to : edge.from); return <li key={index}><button type="button" onClick={() => other && selectNode(other.id)}><span>{t(edge.label)}</span>{other && t(other.label)}</button></li>; })}</ul>}</div>
       </div>
     </div>
   );
