@@ -135,20 +135,8 @@
     transform-origin: left center;
     animation: rule-across 560ms var(--uncover) 340ms backwards;
   }
-  .contact-portrait[data-arrival='entered'] img { animation: lift-in 980ms var(--settle) backwards; }
-  .contact-memo[data-arrival='entered'] .contact-sheet {
-    transform-origin: 48% 0;
-    animation: pinned-note 1000ms var(--settle) backwards;
-  }
-  .contact-memo[data-arrival='entered'] li::after {
-    animation: ink-across 230ms ease-out var(--tick-delay, 250ms) backwards;
-  }
-  .contact-note-body li:nth-child(2) { --tick-delay: 340ms; }
-  .contact-note-body li:nth-child(3) { --tick-delay: 430ms; }
-  .contact-note-body li:nth-child(4) { --tick-delay: 520ms; }
-
   /* A focused control is always legible, even on a jump into the section. */
-  [data-arrival]:focus-within :is(.reference-actions, .index-title, .credential-mat, .credential-information, .contact-sheet) {
+  [data-arrival]:focus-within :is(.reference-actions, .index-title, .credential-mat, .credential-information) {
     animation: none;
   }
 
@@ -206,6 +194,5 @@
 @keyframes raise-campus { from { clip-path: inset(96% -2% -4% -2%); translate: 0 9px; } to { clip-path: inset(-6% -2% -4% -2%); translate: 0 0; } }
 @keyframes mount-print { from { opacity: 0; transform: perspective(900px) translateY(18px) rotateX(9deg) rotateZ(-2deg); } to { opacity: 1; transform: none; } }
 @keyframes drop-ribbon { from { scale: 1 .5; opacity: 0; } to { scale: 1; opacity: 1; } }
-@keyframes pinned-note { from { opacity: 0; rotate: -5deg; } 57% { opacity: 1; rotate: 1.7deg; } 80% { rotate: -.55deg; } to { rotate: 0deg; } }
 @keyframes rule-across { from { scale: 0 1; } to { scale: 1; } }
 @keyframes portrait-drift { from { translate: 0 0; } to { translate: 0 7vh; } }
