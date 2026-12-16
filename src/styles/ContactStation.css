@@ -1,3 +1,7 @@
+.contact-machine, .contact-memo {
+  --type: 'Courier New', monospace;
+  --stock: url('/assets/contact-stationery.webp');
+}
 .contact-machine {
   position: relative;
   width: min(110%, max(420px, 65svh));
@@ -15,10 +19,10 @@
 .typewriter::before {
   content: '';
   position: absolute;
-  inset: 89% 11% 2%;
+  inset: 86% 8% 1%;
   border-radius: 50%;
-  background: #421d0852;
-  filter: blur(10px);
+  background: #3814019e;
+  filter: blur(12px);
 }
 .typewriter > * {
   position: absolute;
@@ -38,7 +42,10 @@
 }
 .tw-keys [data-key] { visibility: hidden; }
 .tw-keys [data-down] { visibility: visible; }
-.contact-machine[data-finished='true'] .typewriter { transform: translateY(-25%); }
+.contact-machine[data-finished='true'] .typewriter {
+  transform: translateY(-25%) scale(1.04, 1.14);
+  filter: drop-shadow(0 22px 19px #431c032b) drop-shadow(1px 5px 3px #421d0826);
+}
 .machine-page {
   position: absolute;
   z-index: 1;
@@ -51,42 +58,43 @@
 .contact-machine[data-delivering] .machine-page { z-index: 3; }
 .typed-note {
   display: block;
+  position: relative;
   width: 100%;
-  background:
-    repeating-linear-gradient(transparent 0 5.42%, #88612b16 5.42% 5.68%),
-    linear-gradient(117deg, #fff9e9, #fff1d4 73%, #efd8b1);
-  box-shadow: inset 0 0 0 1px #ae9269;
-  color: #332319;
-  font: 16px 'Courier New', monospace;
+  color: #20160f;
+  font: 15.3px var(--type);
   fill: currentColor;
   stroke: currentColor;
-  stroke-width: .22;
+  stroke-width: .38;
 }
-.typed-note path { stroke: #b98b53; stroke-width: 1; }
+.typed-note path { stroke: #703b20; stroke-width: .9; }
+.typed-note > text:first-of-type { stroke: #64220c; stroke-width: .75; }
 .machine-page .typed-note {
+  background: var(--stock) center 36% / 119% 182%;
   mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 4px) no-repeat,
     conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 0 100% / 8px 4px repeat-x;
 }
 .contact-memo {
   position: relative;
   z-index: 1;
-  width: min(100%, 380px);
+  width: min(106%, 460px, max(244px, 69svh - 215px));
   justify-self: center;
-  margin-top: 50px;
-  transform: rotate(2deg);
+  margin-top: clamp(50px, 900px - 90svh, 99px);
 }
 .contact-memo[data-landed='false'] { visibility: hidden; }
-.contact-sheet { position: relative; box-shadow: 2px 4px 7px #6d45272e; }
+.contact-sheet {
+  position: relative;
+  z-index: 1;
+  transform: rotate(2deg);
+  pointer-events: none;
+}
+/* Upper part of the stationery image, including the brass clip. */
 .contact-sheet::before {
   content: '';
   position: absolute;
-  z-index: -1;
-  inset: 5px -4px -2px 3px;
-  border: 1px solid #b39b76;
-  background: #f7e7c9;
-  transform: rotate(-1.8deg);
+  inset: -12% -5% -1.5%;
+  background: var(--stock) center top / 100% 135.4% no-repeat;
+  filter: drop-shadow(0 4px 2px #45250c42) drop-shadow(-5px 15px 12px #59260330);
 }
-.contact-clip { z-index: 1; }
 .machine-key {
   position: absolute;
   left: 77.85%;
@@ -111,31 +119,21 @@
 @media (prefers-reduced-motion: no-preference) {
   .typewriter { transition: transform .65s ease-in-out; }
   .contact-memo[data-landed='true'] .contact-sheet { animation: stack-settle 350ms ease-out; }
-  .contact-memo[data-landed='true'] .contact-clip { animation: clip-snap 320ms ease-out; }
   .contact-memo[data-landed='true'] .card-dispenser { animation: unfold-card 500ms ease-out both; transform-origin: top; }
 }
 @keyframes unfold-card { from { opacity: 0; transform: perspective(600px) rotateX(-85deg); } }
 @keyframes stack-settle {
   35% { translate: 2px 3px; rotate: .8deg; }
 }
-@keyframes clip-snap { from { translate: 0 -14px; } 60% { translate: 0 2px; } }
 @media (prefers-reduced-motion: reduce) {
   .machine-key { display: none; }
-  .contact-memo { margin-top: 0; }
-}
-/* Leave room for the fixed section labels above the paper clip. */
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .contact-memo {
-    width: min(100%, 380px, max(245px, 68svh - 210px));
-    margin-top: clamp(50px, 940px - 100svh, 100px);
-  }
 }
 @media (max-width: 1023px) {
   .contact-machine { width: 104%; margin: 0; }
-  .contact-memo { grid-column: 1 / -1; }
+  .contact-memo { grid-column: 1 / -1; justify-self: center; width: min(96%, 430px); margin: 0; }
 }
 @media (max-width: 640px) {
-  .contact-machine { align-self: center; width: min(106%, 480px); margin-top: 16px; }
-  .contact-machine[data-finished='true'] .typewriter { transform: translateY(-18%); }
-  .contact-memo { align-self: center; margin-top: 24px; width: min(96%, 365px); }
+  .contact-machine { align-self: center; width: min(106%, 480px); margin-top: 12px; }
+  .contact-machine[data-finished='true'] .typewriter { transform: translateY(-18%) scaleY(1.07); }
+  .contact-memo { align-self: center; margin-top: 14px; width: min(96%, 385px); }
 }

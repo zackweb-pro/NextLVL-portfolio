@@ -24,7 +24,6 @@ const education = [
     degree: 'Technology and Industrial Sciences (TSI)',
     period: '2021–2023',
     location: 'Lycée Technique, Settat',
-    distinction: 'Top 20%',
     imageAlt: 'Ink and watercolor drawing of Lycée Technique Settat’s courtyard, with its palms, cypresses, and salmon-colored buildings.',
     reference: 'https://www.marocetude.com/adresse/annuaire/lycee-technique-settat-settat/',
   },
@@ -40,30 +39,61 @@ const education = [
   },
 ];
 
-const distinctions = [
-  { value: '1', ordinal: 'st', title: 'Regional distinction', context: 'Casablanca-Settat · Engineering Science' },
-  { value: '166', ordinal: 'th', title: 'National CNC ranking', context: 'TSI · 2023', percentile: 'TOP 22%' },
-];
+// Use the painted elements of the same print at every breakpoint.
+const illustrations = {
+  landscape: '0 0 2172 257',
+  circle: '72 267 328 332',
+  laurel: '432 402 60 51',
+  gate: '892 305 303 272',
+};
+
+function HonorArt({ name }: { name: keyof typeof illustrations }) {
+  return (
+    <svg className={`honor-art honor-art--${name}`} viewBox={illustrations[name]} aria-hidden="true">
+      <image href="/assets/education-honors.webp" width="2172" height="724" />
+    </svg>
+  );
+}
+
+function AcademicHonors() {
+  const { t } = useLanguage();
+  return (
+    <dl className="education-honors" aria-label={t("Academic distinctions")}>
+      <div className="honor-bac">
+        <dt>{t("STE Baccalaureate", "Baccalauréat STE")}</dt>
+        <dd className="honor-score">
+          <HonorArt name="circle" />
+          <span>{t("17.42", "17,42")}</span>
+          <small>/20</small>
+        </dd>
+        <dd><HonorArt name="laurel" /><span><em>2<sup>{t("nd", "e")}</sup></em> {t("in the province", "de la province")}</span></dd>
+        <dd>
+          <HonorArt name="laurel" />
+          <span><em>1<sup>{t("st", "er")}</sup></em> {t("in Casablanca-Settat", "en Casablanca-Settat")}
+            <small>{t("Engineering Science", "Sciences de l’ingénieur")}</small>
+          </span>
+        </dd>
+      </div>
+      <div className="honor-percentile">
+        <dt>CNC · TSI · 2023</dt>
+        <dd>
+          <HonorArt name="gate" />
+          <span>Top <em>{t("22%", "22 %")}</em></span>
+        </dd>
+      </div>
+    </dl>
+  );
+}
 
 export default function EducationSection() {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   return (
     <StickySection id="education" className="section stack-section education-section">
       <header className="education-atlas-heading" ref={revealOnEntry}>
+        <HonorArt name="landscape" />
         <span className="sec-tag">{t("/ Education · 2018–2026")}</span>
         <h2 id="education-title" className="sec-title">{t("Built from")} <em>{t("the ground up.")}</em></h2>
-        <dl className="education-honors" aria-label={t("Academic distinctions")}>
-          {distinctions.map(distinction => (
-            <div key={distinction.title}>
-              <dt>{t(distinction.title)}</dt>
-              <dd className="education-honor-rank">
-                <span>{distinction.value}<sup>{language === 'fr' ? (distinction.value === '1' ? 'er' : 'e') : distinction.ordinal}</sup></span>
-                {distinction.percentile && <span className="education-percentile">{t(distinction.percentile)}</span>}
-              </dd>
-              <dd className="education-honor-context">{t(distinction.context)}</dd>
-            </div>
-          ))}
-        </dl>
+        <AcademicHonors />
         <p>{t("My path from technical sciences and preparatory classes to software engineering at ENSIAS.")}</p>
       </header>
 
@@ -99,7 +129,6 @@ export default function EducationSection() {
               <p className="education-date">{school.period}</p>
               <p className="education-campus-meta">
                 <span>{t(school.location)}</span>
-                {school.distinction && <span className="education-distinction">{t(school.distinction)}</span>}
               </p>
               <a
                 className="education-photo-credit"

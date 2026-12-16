@@ -92,16 +92,16 @@ export default function ExperienceSection() {
 
   return (
     <StickySection id="experience" className="section stack-section experience-section">
-      <div className="evolution-heading" ref={revealOnEntry}>
-        <div>
-          <span className="sec-tag">{t("/ Professional journey · 2024–26")}</span>
-          <h2 className="sec-title" id="evolution-heading">{t("The world I")} <em>{t("built.")}</em></h2>
-        </div>
-        <p>{t("From building full-stack applications to designing and deploying distributed services.")}</p>
-      </div>
+      <div className="evolution-timeline" ref={revealOnEntry}>
+        <header className="evolution-heading">
+          <span className="sec-tag"><span>02 &nbsp;/</span> {t("Experience")}</span>
+          <h2 id="evolution-heading" className="sec-title">
+            {t("A Professional")} <em>{t("Journey.")}</em>
+          </h2>
+          <p>{t("From building applications to designing and deploying distributed systems.")}</p>
+        </header>
 
-      <div className="evolution-timeline" role="tablist" aria-labelledby="evolution-heading">
-        <div className="evolution-landscape" role="presentation" ref={revealOnEntry}>
+        <div className="evolution-landscape" role="tablist" aria-labelledby="evolution-heading">
           <ExperienceDiagram selected={selected} />
           {experiences.map(({ id, year, chapter, company, shortCompany, confidential }, index) => (
             <button

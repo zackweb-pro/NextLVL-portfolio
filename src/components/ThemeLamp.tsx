@@ -1,215 +1,125 @@
 import { useLanguage } from '../language';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { createLampMotion } from './lampMotion';
+import { createLampAudio } from './lampAudio';
 import LampRepairScene from './LampRepairScene';
 import { preloadElectrician, type RepairPhase } from './lampElectrician';
 import '../styles/ThemeLamp.css';
 
-const WIDTH = 200;
-const HEIGHT = 170;
-const ANCHOR = { x: WIDTH / 2, y: 10 };
-const LINKS = 9;
-const REST_LENGTH = 66;
-const MAX_EXTENSION = 39;
 const SWITCH_DISTANCE = 28;
-const STEP = 1000 / 60;
+const MAX_EXTENSION = 46;
 
-type Point = { x: number; y: number };
-type Joint = Point & { previousX: number; previousY: number };
-type Drag = { id: number; start: Point; grip: Point; moved: boolean; armed: boolean };
-type Cord = { wake: () => void; paint: (dark?: boolean) => void };
-const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
-
-function restingCord(): Joint[] {
-  return Array.from({ length: LINKS + 1 }, (_, i) => {
-    const y = ANCHOR.y + REST_LENGTH * i / LINKS;
-    return { x: ANCHOR.x, y, previousX: ANCHOR.x, previousY: y };
-  });
-}
-
-function stepCord(joints: Joint[], target: Point | null, length: number) {
-  const freeEnd = target ? LINKS - 1 : LINKS;
-
-  // Verlet integration stores momentum in the difference between consecutive positions.
-  for (let i = 1; i <= freeEnd; i++) {
-    const joint = joints[i];
-    const vx = (joint.x - joint.previousX) * 0.976;
-    const vy = (joint.y - joint.previousY) * 0.976;
-    joint.previousX = joint.x;
-    joint.previousY = joint.y;
-    joint.x += vx;
-    joint.y += vy + 0.34;
-  }
-
-  if (target) {
-    const tip = joints[LINKS];
-    tip.previousX = tip.x;
-    tip.previousY = tip.y;
-    tip.x = target.x;
-    tip.y = target.y;
-  }
-
-  // Iteratively enforce link lengths, keeping the ceiling mount and held grip pinned.
-  const linkLength = length / LINKS;
-  for (let pass = 0; pass < 12; pass++) {
-    for (let i = LINKS; i > 0; i--) {
-      const a = joints[i - 1];
-      const b = joints[i];
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const distance = Math.hypot(dx, dy) || 1;
-      const aWeight = i === 1 ? 0 : 1;
-      const bWeight = i === LINKS && target ? 0 : 1;
-      const correction = (distance - linkLength) / (distance * (aWeight + bWeight));
-      a.x += dx * correction * aWeight;
-      a.y += dy * correction * aWeight;
-      b.x -= dx * correction * bWeight;
-      b.y -= dy * correction * bWeight;
-    }
-  }
-}
+type Drag = {
+  id: number;
+  x: number;
+  y: number;
+  radius: number;
+  scale: number;
+  startAngle: number;
+  startExtension: number;
+  lastX: number;
+  lastY: number;
+  lastTime: number;
+  moved: boolean;
+  armed: boolean;
+};
 
 export default function ThemeLamp({ dark, onToggle }: { dark: boolean; onToggle: () => void }) {
   const { t } = useLanguage();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const handleRef = useRef<HTMLButtonElement>(null);
-  const hintRef = useRef<HTMLSpanElement>(null);
   const fixtureRef = useRef<HTMLDivElement>(null);
-  const cordRef = useRef<Cord | null>(null);
+  const pullRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<Drag | null>(null);
-  const targetRef = useRef<Point | null>(null);
-  const gripRef = useRef<Point>({ x: ANCHOR.x, y: ANCHOR.y + REST_LENGTH });
+  const fringeRef = useRef<HTMLCanvasElement>(null);
+  const motion = useRef<ReturnType<typeof createLampMotion> | null>(null);
+  const audio = useRef<ReturnType<typeof createLampAudio> | null>(null);
   const [phase, setPhase] = useState<RepairPhase>('idle');
   const repairing = phase !== 'idle';
   const loose = ['broken', 'walking-in', 'setting-down', 'climbing', 'working'].includes(phase);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const handle = handleRef.current;
-    const hint = hintRef.current;
-    if (!canvas || !handle || !hint) return;
-    const context = canvas.getContext('2d');
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    canvas.width = WIDTH * ratio;
-    canvas.height = HEIGHT * ratio;
-    context?.scale(ratio, ratio);
-
-    let joints = restingCord();
-    let length = REST_LENGTH;
-    let frame = 0;
-    let lastTime = 0;
-    let accumulated = STEP;
-    let settledFrames = 0;
-    let darkCord = false;
-
-    function paint(darkTheme?: boolean) {
-      if (darkTheme !== undefined) darkCord = darkTheme;
-      const tip = joints[LINKS];
-      const neighbor = joints[LINKS - 1];
-      const angle = Math.atan2(neighbor.x - tip.x, tip.y - neighbor.y);
-      const offsetX = tip.x - ANCHOR.x;
-      gripRef.current = { x: tip.x, y: tip.y };
-      handle!.style.transform = `translate(${offsetX}px, ${tip.y}px) translate(-50%, -13px) rotate(${angle}rad)`;
-      hint!.style.transform = `translate(${clamp(offsetX, -54, 70) + 25}px, ${clamp(tip.y + 2, 12, HEIGHT - 32)}px)`;
-      if (!context) return;
-      context.clearRect(0, 0, WIDTH, HEIGHT);
-      const chain = new Path2D();
-      chain.moveTo(ANCHOR.x, ANCHOR.y);
-      for (let i = 1; i < LINKS; i++) {
-        const joint = joints[i];
-        const next = joints[i + 1];
-        chain.quadraticCurveTo(joint.x, joint.y, (joint.x + next.x) / 2, (joint.y + next.y) / 2);
-      }
-      chain.lineTo(tip.x, tip.y);
-
-      // Rounded dashes keep the beads evenly spaced as the chain bends.
-      context.lineCap = 'round';
-      context.setLineDash([0.15, 6.4]);
-      context.lineWidth = 4.5;
-      context.strokeStyle = darkCord ? '#bc8d54' : '#946238';
-      context.stroke(chain);
-
-      context.save();
-      context.translate(-0.55, -0.65);
-      context.lineWidth = 1.65;
-      context.strokeStyle = darkCord ? '#f4d098' : '#edc28a';
-      context.stroke(chain);
-      context.restore();
-    }
-
-    function tick(time: number) {
-      const target = targetRef.current;
-      accumulated += lastTime ? Math.min(time - lastTime, 48) : 0;
-      lastTime = time;
-
-      while (accumulated >= STEP) {
-        const payout = target ? Math.hypot(target.x - ANCHOR.x, target.y - ANCHOR.y) : REST_LENGTH;
-        length = target ? Math.max(REST_LENGTH, payout) : length + (REST_LENGTH - length) * 0.13;
-        stepCord(joints, target, length);
-        accumulated -= STEP;
-      }
-
-      const still = !target && length - REST_LENGTH < 0.3 && joints.every(joint =>
-        Math.abs(joint.x - ANCHOR.x) < 1.1 && Math.hypot(joint.x - joint.previousX, joint.y - joint.previousY) < 0.12
-      );
-      settledFrames = still ? settledFrames + 1 : 0;
-      if (settledFrames >= 6 || (!target && reducedMotion.matches)) {
-        joints = restingCord();
-        length = REST_LENGTH;
-        frame = 0;
-        lastTime = 0;
-        accumulated = STEP;
-        paint();
-        return;
-      }
-
-      paint();
-      frame = requestAnimationFrame(tick);
-    }
-
-    cordRef.current = {
-      paint,
-      wake() {
-        settledFrames = 0;
-        if (!frame) frame = requestAnimationFrame(tick);
-      },
-    };
-    paint();
+    if (!pullRef.current || !fringeRef.current) return;
+    motion.current = createLampMotion(pullRef.current, fringeRef.current, strength => {
+      audio.current?.returnStop(strength);
+    });
     return () => {
-      cancelAnimationFrame(frame);
-      cordRef.current = null;
+      motion.current?.dispose();
+      motion.current = null;
+      audio.current?.dispose();
+      audio.current = null;
     };
   }, []);
 
-  useEffect(() => { cordRef.current?.paint(dark); }, [dark]);
+  useEffect(() => {
+    if (phase === 'broken') motion.current?.nudge(-2);
+    if (phase === 'checking') motion.current?.nudge(2);
+  }, [phase]);
+
+  function wakeSound() {
+    // A browser may restrict audio even when the switch itself is available.
+    try {
+      audio.current ??= createLampAudio();
+      audio.current.wake();
+    } catch { /* Keep the lamp usable without Web Audio. */ }
+  }
 
   function startPull(event: PointerEvent<HTMLButtonElement>) {
-    if (loose || !event.isPrimary || event.button !== 0 || dragRef.current) return;
+    const fixture = fixtureRef.current;
+    if (!fixture || loose || !event.isPrimary || event.button !== 0 || dragRef.current) return;
+    wakeSound();
+    const scale = parseFloat(getComputedStyle(fixture).getPropertyValue('--lamp-scale'));
+    const { left, top } = fixture.getBoundingClientRect();
+    const radius = Math.max(15, Math.hypot((event.clientX - left) / scale, (event.clientY - top) / scale - 95));
+    const pose = motion.current?.hold(radius);
     dragRef.current = {
       id: event.pointerId,
-      start: { x: event.clientX, y: event.clientY },
-      grip: gripRef.current,
+      x: event.clientX,
+      y: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      lastTime: event.timeStamp,
+      startAngle: pose?.angle ?? 0,
+      startExtension: pose?.extension ?? 0,
+      radius,
+      scale,
       moved: false,
       armed: false,
     };
+    fixture.dataset.pull = 'held';
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function movePull(event: PointerEvent<HTMLButtonElement>) {
     const drag = dragRef.current;
     if (!drag || drag.id !== event.pointerId) return;
-    const dx = event.clientX - drag.start.x;
-    const dy = event.clientY - drag.start.y;
+    const dx = (event.clientX - drag.x) / drag.scale;
+    const dy = (event.clientY - drag.y) / drag.scale;
     if (!drag.moved && Math.hypot(dx, dy) < 5) return;
-
+    const travel = Math.hypot(event.clientX - drag.lastX, event.clientY - drag.lastY);
+    if (!travel) return;
+    audio.current?.rub(travel * 1000 / (drag.scale * Math.max(8, event.timeStamp - drag.lastTime)));
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
+    drag.lastTime = event.timeStamp;
     drag.moved = true;
-    const x = clamp(drag.grip.x + dx - ANCHOR.x, -54, 54);
-    const y = Math.max(21, drag.grip.y + dy - ANCHOR.y);
-    const scale = Math.min(1, (REST_LENGTH + MAX_EXTENSION) / Math.hypot(x, y));
-    targetRef.current = { x: ANCHOR.x + x * scale, y: ANCHOR.y + y * scale };
-    drag.armed = dy >= SWITCH_DISTANCE && targetRef.current.y >= ANCHOR.y + REST_LENGTH + 14;
-    fixtureRef.current?.setAttribute('data-pull', drag.armed ? 'armed' : 'dragging');
-    cordRef.current?.wake();
+
+    // Take up the cord linearly to the detent, then ease into a firm stop.
+    const x = drag.radius * Math.sin(drag.startAngle) + dx;
+    const y = Math.max(8, drag.radius * Math.cos(drag.startAngle) + dy);
+    const angle = Math.max(-.9, Math.min(.9, Math.atan2(x, y)));
+    const distance = Math.max(0, drag.startExtension + Math.hypot(x, y) - drag.radius);
+    const slack = MAX_EXTENSION - SWITCH_DISTANCE;
+    const extension = distance <= SWITCH_DISTANCE ? distance
+      : SWITCH_DISTANCE + slack * Math.tanh((distance - SWITCH_DISTANCE) / slack);
+    motion.current?.move(angle, extension);
+
+    // A little hysteresis prevents jitter at the click point from rattling the switch.
+    const armed = dy >= SWITCH_DISTANCE - (drag.armed ? 5 : 0);
+    if (armed && !drag.armed) {
+      audio.current?.latch();
+      motion.current?.nudge(.55);
+    }
+    drag.armed = armed;
+    fixtureRef.current?.setAttribute('data-pull', armed ? 'armed' : 'dragging');
   }
 
   function endPull(event: PointerEvent<HTMLButtonElement>, cancelled: boolean) {
@@ -217,10 +127,15 @@ export default function ThemeLamp({ dark, onToggle }: { dark: boolean; onToggle:
     if (!drag || drag.id !== event.pointerId) return;
     if (!cancelled) movePull(event);
     dragRef.current = null;
-    targetRef.current = null;
     fixtureRef.current?.removeAttribute('data-pull');
-    if (drag.moved) cordRef.current?.wake();
-    if (!cancelled && (!drag.moved || drag.armed)) onToggle();
+    const tap = !drag.moved && !cancelled;
+    motion.current?.release(tap, cancelled);
+    if (!cancelled && (tap || drag.armed)) toggleLight();
+  }
+
+  function toggleLight() {
+    audio.current?.switchLamp(dark);
+    onToggle();
   }
 
   return (
@@ -240,25 +155,32 @@ export default function ThemeLamp({ dark, onToggle }: { dark: boolean; onToggle:
         />
         <div className="theme-lamp-pendant">
           <span className="theme-lamp-cap" aria-hidden="true" />
-          <canvas className="theme-lamp-cord" ref={canvasRef} aria-hidden="true" />
-          <button
-            className="theme-lamp-handle"
-            type="button"
-            aria-label={t('Dark mode')}
-            aria-description={t('Pull down and release to switch theme. You can also tap or press the button.')}
-            aria-pressed={dark}
-            aria-disabled={loose}
-            ref={handleRef}
-            onPointerDown={startPull}
-            onPointerMove={movePull}
-            onPointerUp={event => endPull(event, false)}
-            onPointerCancel={event => endPull(event, true)}
-            onLostPointerCapture={event => endPull(event, true)}
-            onClick={event => { if (!loose && event.detail === 0) onToggle(); }}
-          >
-            <span className="theme-lamp-grip" aria-hidden="true" />
-          </button>
-          <span className="theme-lamp-hint" ref={hintRef} aria-hidden="true">
+          <div className="theme-lamp-pull" ref={pullRef}>
+            <button
+              className="theme-lamp-handle"
+              type="button"
+              aria-label={t('Dark mode')}
+              aria-description={t('Pull down and release to switch theme. You can also tap or press the button.')}
+              aria-pressed={dark}
+              aria-disabled={loose}
+              onPointerDown={startPull}
+              onPointerMove={movePull}
+              onPointerUp={event => endPull(event, false)}
+              onPointerCancel={event => endPull(event, true)}
+              onLostPointerCapture={event => endPull(event, true)}
+              onClick={event => {
+                if (loose || event.detail !== 0 || dragRef.current) return;
+                wakeSound();
+                motion.current?.release(true);
+                toggleLight();
+              }}
+            >
+              <span className="theme-lamp-grip" aria-hidden="true">
+                <canvas ref={fringeRef} className="theme-lamp-fringe" width="228" height="132" />
+              </span>
+            </button>
+          </div>
+          <span className="theme-lamp-hint" aria-hidden="true">
             <span>{t('Pull to switch')}</span><span>{t('Release to switch')}</span>
           </span>
         </div>

@@ -16,30 +16,30 @@ function Note() {
   ];
   const postscript = t('Sounds like a mutually beneficial arrangement.', 'On dirait que ça nous arrange tous les deux.');
   const french = language === 'fr';
-  let y = 83;
+  let y = french ? 95 : 99;
   const lines = items.flatMap((item, index) => {
     const rows: string[] = [];
     for (const word of item.split(' ')) {
       if (!rows.length || rows.at(-1)!.length + word.length >= 29) rows.push(word);
       else rows[rows.length - 1] += ' ' + word;
     }
-    y += french ? 9 : 16;
+    y += french ? 6 : 10;
     return rows.map((row, i) => {
       const baseline = y;
-      y += french ? 18 : 21;
-      return <text key={index + '-' + i} x="20" y={baseline} data-type="" xmlSpace="preserve">{i === 0 ? '[x] ' : '    '}{row}</text>;
+      y += french ? 17 : 21;
+      return <text key={index + '-' + i} x="29" y={baseline} data-type="" xmlSpace="preserve">{i === 0 ? '[x] ' : '    '}{row}</text>;
     });
   });
 
   return (
     <svg className="typed-note" viewBox="0 0 360 380" role="img"
       aria-label={[t('Why hire me?', 'Pourquoi moi ?'), ...items, postscript].join(' ')}>
-      <path d="M19 70H341M19 297H341" stroke="#b98b53" strokeDasharray="4 4" />
-      <text data-type="" x={french ? 71 : 86} y="53" fontWeight="bold" fontSize="26" fill="#6d351d">{t('Why hire me?', 'Pourquoi moi ?')}</text>
+      <path d="M27 78H333M27 274H333" strokeDasharray="3.5 3" />
+      <text data-type="" x={french ? 43 : 53} y="58" fontWeight="bold" fontSize="28" fill="#64220c">{t('Why hire me?', 'Pourquoi moi ?')}</text>
       {lines}
-      <g fontSize="15.5" fontStyle="italic" fill="#683d23">
-        <text data-type="" x="21" y="325">{t('Sounds like a mutually', 'On dirait que ça nous arrange')}</text>
-        <text data-type="" x="21" y="346">{t('beneficial arrangement.', 'tous les deux.')}</text>
+      <g fontSize="16" fontStyle="italic">
+        <text data-type="" x="29" y="305">{t('Sounds like a mutually', 'On dirait que ça nous arrange')}</text>
+        <text data-type="" x="29" y="326">{t('beneficial arrangement.', 'tous les deux.')}</text>
       </g>
     </svg>
   );
@@ -78,7 +78,6 @@ export default function ContactStation({ email, link }: { email: string; link: R
       <aside className="contact-memo" data-landed={delivered}>
         <div className="contact-sheet" ref={stack}>
           <Note />
-          <i className="contact-clip" aria-hidden="true" />
         </div>
         <BusinessCard email={email} link={link} />
       </aside>

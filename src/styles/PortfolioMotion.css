@@ -26,7 +26,7 @@
 
   .reference-copy[data-arrival='entered'] .reference-kicker,
   [data-arrival='entered'] > .sec-tag,
-  .evolution-heading[data-arrival='entered'] .sec-tag,
+  .evolution-timeline[data-arrival='entered'] .sec-tag,
   .iceberg-intro[data-arrival='entered'] .iceberg-kicker {
     animation: ink-across 520ms var(--settle) backwards;
   }
@@ -96,18 +96,14 @@
   .iceberg-strata[data-arrival='entered'] .iceberg-stratum {
     animation: lift-in 620ms var(--settle) calc(var(--order, 0) * var(--beat) + 140ms) backwards;
   }
-  .evolution-landscape[data-arrival='entered'] :is(.evolution-route path, .evolution-medallion) {
-    animation: draw-line 1120ms var(--settle) backwards;
+  .evolution-timeline[data-arrival='entered'] .evolution-art {
+    animation: ink-in 900ms ease backwards;
   }
-  .evolution-landscape[data-arrival='entered'] .evolution-illustration {
-    animation: ink-in 670ms ease 140ms backwards;
-  }
-  .evolution-landscape[data-arrival='entered'] .evolution-note {
+  .evolution-timeline[data-arrival='entered'] .evolution-note {
     animation: lift-in 650ms var(--settle) var(--stop-delay, 100ms) backwards;
   }
-  .evolution-medallion:nth-of-type(2), .evolution-tab:nth-of-type(2) { --stop-delay: 190ms; }
-  .evolution-medallion:nth-of-type(3), .evolution-tab:nth-of-type(3) { --stop-delay: 280ms; }
-  .evolution-landscape[data-arrival='entered'] .evolution-medallion { animation-delay: var(--stop-delay, 0ms); }
+  .evolution-tab:nth-of-type(2) { --stop-delay: 190ms; }
+  .evolution-tab:nth-of-type(3) { --stop-delay: 280ms; }
 
   .education-tier[data-arrival='entered'] .education-campus {
     transform-origin: center bottom;
@@ -120,7 +116,7 @@
   .credential-stage[data-arrival='entered'] .credential-information {
     animation: lift-in 660ms var(--settle) 150ms backwards;
   }
-  .credential-stage[data-arrival='entered'] .credential-mat {
+  .credential-stage[data-arrival='entered'] .credential-artwork {
     transform-origin: 25% 82%;
     animation: mount-print 850ms var(--settle) backwards;
   }
@@ -136,7 +132,7 @@
     animation: rule-across 560ms var(--uncover) 340ms backwards;
   }
   /* A focused control is always legible, even on a jump into the section. */
-  [data-arrival]:focus-within :is(.reference-actions, .index-title, .credential-mat, .credential-information) {
+  [data-arrival]:focus-within :is(.reference-actions, .index-title, .credential-artwork, .credential-information) {
     animation: none;
   }
 

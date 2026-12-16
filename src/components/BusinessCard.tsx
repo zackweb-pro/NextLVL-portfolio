@@ -86,12 +86,12 @@ export default function BusinessCard({ link, email }: Props) {
             const id = crypto.randomUUID();
             void getTotal(id).catch(() => getTotal(id)).catch(() => {});
           }}>
-          <span className="card-instruction"><Scissors size={14} />{t('Tear off & save', 'Détacher et enregistrer')} · PNG</span>
           <span className="card-identity">
             <span><strong>Zakaria Oumghar</strong><small>{title}</small></span>
-            <img src="/assets/zackweb-mark.webp" alt="" width="58" height="33" />
+            <span className="card-monogram" aria-hidden="true">ZA</span>
           </span>
           <span className="card-address">{email}</span>
+          <span className="card-instruction"><Scissors size={14} />{t('Tear off & save', 'Détacher et enregistrer')} · PNG</span>
         </a>
       </div>
       <span className="card-total" role="status">
