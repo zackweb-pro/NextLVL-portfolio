@@ -1,139 +1,151 @@
-.contact-machine, .contact-memo {
+.ink-station {
   --type: 'Courier New', monospace;
   --stock: url('/assets/contact-stationery.webp');
-}
-.contact-machine {
   position: relative;
-  width: min(110%, max(420px, 65svh));
-  margin-right: 7%;
-  aspect-ratio: 720 / 810;
+  width: min(100%, max(680px, 111svh));
+  aspect-ratio: 1.5;
   justify-self: center;
   isolation: isolate;
 }
-.contact-machine[data-delivering] { z-index: 3; pointer-events: none; }
-.typewriter {
+.ink-garden {
   position: absolute;
-  inset: 33.3333% 0 0;
+  width: 56%;
+  left: -2%;
+  top: 50%;
+  translate: 0 -50%;
   pointer-events: none;
 }
-.typewriter::before {
+.ink-garden img { display: block; width: 100%; height: auto; }
+.ink-garden i {
+  position: absolute;
+  top: 20%;
+  left: 23%;
+  width: 3.1%;
+  aspect-ratio: 1.65;
+  border-radius: 90% 8% 80% 14%;
+  background: linear-gradient(155deg, #a23926, #ea9883 60%, #efaf8f);
+  opacity: 0;
+}
+.ink-garden i:nth-of-type(2) { left: 51%; animation-delay: -2s; }
+.ink-garden i:nth-of-type(3) { left: 31%; animation-delay: -4.5s; scale: .65; }
+.ink-garden i:nth-of-type(4) { left: 10%; animation-delay: -5.5s; scale: .8; }
+.ink-garden i:nth-of-type(5) { left: 62%; animation-delay: -1s; scale: .6; }
+.ink-garden i:nth-of-type(6) { left: 41%; animation-delay: -6.3s; }
+.ink-garden i:nth-of-type(7) { left: 27%; animation-delay: -3.2s; scale: .7; }
+.contact-memo {
+  position: absolute;
+  top: 50%;
+  right: 3%;
+  width: 41%;
+  translate: 0 -47%;
+}
+.contact-sheet {
+  --writing: 1;
+  --air: 0;
+  --bank: 0deg;
+  --lift: 0%;
+  --start-x: -53%;
+  --start-y: 17%;
+  --zoom: .29;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 460 / 510;
+  pointer-events: none;
+  transform: translate(calc(var(--start-x) * var(--writing)), calc(var(--start-y) * var(--writing) + var(--lift)))
+    perspective(960px) rotateX(calc(var(--air) * -10deg)) rotateY(calc(var(--air) * 13deg))
+    rotate(calc(2deg - 6deg * var(--writing) + var(--bank)))
+    scale(calc(1 + var(--zoom) * var(--writing) + .052 * var(--air)));
+}
+.contact-sheet::before, .contact-sheet::after {
   content: '';
   position: absolute;
-  inset: 86% 8% 1%;
-  border-radius: 50%;
-  background: #3814019e;
-  filter: blur(12px);
+  z-index: -1;
+  inset: -12% -5% -1.5%;
+  background: var(--stock) center top / 100% 135.4% no-repeat;
 }
-.typewriter > * {
+.contact-sheet::before {
+  filter: drop-shadow(1px 3px 2px #45250c38) drop-shadow(-6px 15px 14px #59260338);
+  clip-path: polygon(0 0, 42% 0, 42% 18%, 58% 18%, 58% 0, 100% 0, 100% 100%, 0 100%);
+}
+/* Continue the deckled edge across the clip baked into the original stationery. */
+.contact-sheet::after {
+  clip-path: inset(0 62% 81% 20%);
+  transform: translateX(21%);
+}
+.paper-knot {
+  position: absolute;
+  width: 16%;
+  top: -1.5%;
+  left: -1.6%;
+  opacity: var(--knot, 0);
+  transform: translate(-12%, -12%) scale(.92);
+  filter: drop-shadow(1px 2px 1px #5b1a104d);
+}
+.ink-station[data-state='landed'] .paper-knot { transform: none; }
+.contact-sheet {
+  background: var(--stock) center 36% / 119% 182%;
+  box-shadow: calc(-7px - 16px * var(--air)) calc(12px + 19px * var(--air)) calc(17px + 20px * var(--air)) #451f0636;
+}
+.contact-sheet canvas, .ink-quill, .ink-landscape {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.tw-carriage, .tw-roller { transform: translateX(var(--travel, 0%)); }
-.tw-carriage { clip-path: polygon(0 0, 100% 0, 100% 35%, 78% 35%, 76% 23.5%, 24% 23.5%, 22% 35%, 0 35%); }
-.tw-body {
-  clip-path: polygon(0 100%, 0 35%, 15% 35%, 19% 22.6%, 81% 22.6%, 85% 35%, 100% 35%, 100% 100%);
+.ink-landscape { opacity: var(--bloom, 0); mix-blend-mode: multiply; }
+.contact-sheet canvas { mix-blend-mode: multiply; }
+.ink-quill { overflow: visible; }
+.ink-quill [data-quill] {
+  filter: drop-shadow(calc(3px + 9px * var(--quill-height)) calc(5px + 10px * var(--quill-height)) 4px #27130459);
 }
-/* Only the brass guide and its two collars pass in front of the paper. */
-.tw-roller {
-  z-index: 2;
-  clip-path: polygon(20% 20.8%, 25.5% 20.8%, 26% 19.3%, 29.5% 19.3%, 30% 20.8%, 70.5% 20.8%, 71% 19.3%, 74% 19.3%, 74.8% 20.8%, 80% 20.8%, 80% 22.4%, 74.8% 22.4%, 74% 23.8%, 71% 23.8%, 70.5% 22.4%, 30% 22.4%, 29.5% 23.8%, 26% 23.8%, 25.5% 22.4%, 20% 22.4%);
-}
-.tw-keys [data-key] { visibility: hidden; }
-.tw-keys [data-down] { visibility: visible; }
-.contact-machine[data-finished='true'] .typewriter {
-  transform: translateY(-25%) scale(1.04, 1.14);
-  filter: drop-shadow(0 22px 19px #431c032b) drop-shadow(1px 5px 3px #421d0826);
-}
-.machine-page {
+.ink-station:not([data-state='landed']) .card-dispenser { visibility: hidden; }
+.ink-playback {
   position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 25%;
-  width: 50%;
-  pointer-events: none;
-  filter: drop-shadow(1px 5px 6px #4d2b1429);
-}
-.contact-machine[data-delivering] .machine-page { z-index: 3; }
-.typed-note {
-  display: block;
-  position: relative;
-  width: 100%;
-  color: #20160f;
-  font: 15.3px var(--type);
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-width: .38;
-}
-.typed-note path { stroke: #703b20; stroke-width: .9; }
-.typed-note > text:first-of-type { stroke: #64220c; stroke-width: .75; }
-.machine-page .typed-note {
-  background: var(--stock) center 36% / 119% 182%;
-  mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 4px) no-repeat,
-    conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 0 100% / 8px 4px repeat-x;
-}
-.contact-memo {
-  position: relative;
-  z-index: 1;
-  width: min(106%, 460px, max(244px, 69svh - 215px));
-  justify-self: center;
-  margin-top: clamp(50px, 900px - 90svh, 99px);
-}
-.contact-memo[data-landed='false'] { visibility: hidden; }
-.contact-sheet {
-  position: relative;
-  z-index: 1;
-  transform: rotate(2deg);
-  pointer-events: none;
-}
-/* Upper part of the stationery image, including the brass clip. */
-.contact-sheet::before {
-  content: '';
-  position: absolute;
-  inset: -12% -5% -1.5%;
-  background: var(--stock) center top / 100% 135.4% no-repeat;
-  filter: drop-shadow(0 4px 2px #45250c42) drop-shadow(-5px 15px 12px #59260330);
-}
-.machine-key {
-  position: absolute;
-  left: 77.85%;
-  top: 84.1%;
-  transform: translate(-50%, -50%);
+  left: 0;
+  bottom: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  width: max(24px, 5.8%);
-  aspect-ratio: 1.2;
-  border-radius: 50%;
-  border: 2px solid #281d15;
-  color: #fff2cd;
-  background:
-    radial-gradient(circle at 50% 44%, #eb6f41, #a53a18 48%, #601a07 52%, #231810 56%, transparent 58%),
-    linear-gradient(#9b6434, #ffe4ac 30%, #a06434 70%, #ffc87f);
-  box-shadow: 0 3px 3px #1c0a037d;
-  pointer-events: auto;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
 }
-.machine-key svg { width: 39%; height: auto; fill: currentColor; }
-.machine-key:hover { filter: brightness(1.25); }
-.contact-desk .machine-key:focus-visible { outline: 3px solid #ef812e; }
+.ink-playback:hover { color: var(--paper); background: var(--ink); }
+.ink-playback svg { width: 16px; height: 16px; }
+@keyframes sakura-drift {
+  0% { opacity: 0; transform: rotate(0); }
+  11% { opacity: .86; }
+  30% { transform: translate(320%, 930%) rotate(115deg) rotateX(67deg); }
+  64% { transform: translate(-230%, 2430%) rotate(277deg) rotateX(-31deg); }
+  84% { opacity: .78; }
+  100% { opacity: 0; transform: translate(340%, 4430%) rotate(508deg) rotateX(65deg); }
+}
+@keyframes card-slip {
+  from { opacity: 0; transform: translateY(-70%) rotate(-4deg); }
+  70% { transform: translateY(3%) rotate(1deg); }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .typewriter { transition: transform .65s ease-in-out; }
-  .contact-memo[data-landed='true'] .contact-sheet { animation: stack-settle 350ms ease-out; }
-  .contact-memo[data-landed='true'] .card-dispenser { animation: unfold-card 500ms ease-out both; transform-origin: top; }
-}
-@keyframes unfold-card { from { opacity: 0; transform: perspective(600px) rotateX(-85deg); } }
-@keyframes stack-settle {
-  35% { translate: 2px 3px; rotate: .8deg; }
+  .paper-knot { transition: transform .35s cubic-bezier(.2,.85,.4,1.35); }
+  .ink-garden i { animation: sakura-drift 7.5s ease-in-out infinite; }
+  .ink-station[data-state='paused'] .ink-garden i { animation-play-state: paused; }
+  .ink-station[data-state='landed'] .card-dispenser { animation: card-slip 640ms cubic-bezier(.2,.67,.23,1) both; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .machine-key { display: none; }
+  .ink-playback { display: none; }
 }
 @media (max-width: 1023px) {
-  .contact-machine { width: 104%; margin: 0; }
-  .contact-memo { grid-column: 1 / -1; justify-self: center; width: min(96%, 430px); margin: 0; }
+  .ink-station { aspect-ratio: .58; max-width: 430px; }
+  .ink-garden { width: 80%; left: -4%; top: 26%; }
+  .contact-memo { width: 77%; right: 1%; top: 61%; }
+  .contact-sheet { --start-x: -14%; --start-y: -5%; --zoom: .18; }
 }
 @media (max-width: 640px) {
-  .contact-machine { align-self: center; width: min(106%, 480px); margin-top: 12px; }
-  .contact-machine[data-finished='true'] .typewriter { transform: translateY(-18%) scaleY(1.07); }
-  .contact-memo { align-self: center; margin-top: 14px; width: min(96%, 385px); }
+  .ink-station { margin: 24px auto 4px; width: min(100%, 430px); aspect-ratio: .55; }
+  .ink-garden { left: -9%; top: 26%; width: 87%; }
+  .contact-memo { width: 87%; right: 1%; top: 62%; }
+  .contact-sheet { --start-x: -6%; --start-y: -11%; --zoom: .09; }
+  .ink-playback { bottom: 2%; left: -2%; }
 }

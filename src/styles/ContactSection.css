@@ -39,7 +39,7 @@
 
 .contact-spread {
   display: grid;
-  grid-template-columns: minmax(0, 31fr) minmax(0, 43fr) minmax(0, 26fr);
+  grid-template-columns: minmax(0, 33fr) minmax(0, 67fr);
   align-items: center;
   flex: 1;
   width: 100%;
@@ -183,7 +183,7 @@
   .contact-spread { padding-block: 12px; }
 }
 @media (max-width: 1023px) {
-  .contact-spread { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 28px; }
+  .contact-spread { grid-template-columns: minmax(0, 1fr) minmax(0, 1.36fr); row-gap: 28px; }
 }
 @media (max-width: 640px) {
   .contact-desk { padding: 114px 7% 16px; }

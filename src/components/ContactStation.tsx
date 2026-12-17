@@ -1,46 +1,43 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play, RotateCcw } from 'lucide-react';
 import { useLanguage } from '../language';
 import BusinessCard from './BusinessCard';
-import Typewriter from './Typewriter';
-import { runTypewriter } from './typewriterMotion';
+import InkQuill from './InkQuill';
+import { notes } from './inkLetter';
+import { runInk } from './inkMotion';
 import '../styles/ContactStation.css';
 
-function Note() {
-  const { t, language } = useLanguage();
-  const items = [
-    t('You need an engineer.', 'Il vous faut un ingénieur.'),
-    t('I need money.', 'J’ai besoin d’argent.'),
-    t('I fix problems. Occasionally ones I created.', 'Je règle les problèmes. Parfois même ceux que j’ai créés.'),
-    t('My overthinking is finally a business asset.', 'À force de trop réfléchir, j’ai fini par en faire une compétence facturable.'),
-  ];
-  const postscript = t('Sounds like a mutually beneficial arrangement.', 'On dirait que ça nous arrange tous les deux.');
-  const french = language === 'fr';
-  let y = french ? 95 : 99;
-  const lines = items.flatMap((item, index) => {
-    const rows: string[] = [];
-    for (const word of item.split(' ')) {
-      if (!rows.length || rows.at(-1)!.length + word.length >= 29) rows.push(word);
-      else rows[rows.length - 1] += ' ' + word;
-    }
-    y += french ? 6 : 10;
-    return rows.map((row, i) => {
-      const baseline = y;
-      y += french ? 17 : 21;
-      return <text key={index + '-' + i} x="29" y={baseline} data-type="" xmlSpace="preserve">{i === 0 ? '[x] ' : '    '}{row}</text>;
-    });
-  });
-
+function PaperKnot() {
   return (
-    <svg className="typed-note" viewBox="0 0 360 380" role="img"
-      aria-label={[t('Why hire me?', 'Pourquoi moi ?'), ...items, postscript].join(' ')}>
-      <path d="M27 78H333M27 274H333" strokeDasharray="3.5 3" />
-      <text data-type="" x={french ? 43 : 53} y="58" fontWeight="bold" fontSize="28" fill="#64220c">{t('Why hire me?', 'Pourquoi moi ?')}</text>
-      {lines}
-      <g fontSize="16" fontStyle="italic">
-        <text data-type="" x="29" y="305">{t('Sounds like a mutually', 'On dirait que ça nous arrange')}</text>
-        <text data-type="" x="29" y="326">{t('beneficial arrangement.', 'tous les deux.')}</text>
+    <svg className="paper-knot" viewBox="0 0 84 94" fill="none" aria-hidden="true">
+      <g strokeLinecap="round">
+        <path d="M7 62L62 7M7 69L69 7" stroke="#972d20" strokeWidth="2.7" />
+        <path d="M7 65.5L65.5 7" stroke="#d59b46" strokeWidth="2.3" />
+        <path d="M35 36C9 37 3 64 10 86M36 36C14 50 6 43 1 70" stroke="#9b2d1d" strokeWidth="2.4" />
+        <path d="M35 36C9 42 1 56 5 80" stroke="#d1963d" strokeWidth="1.8" />
+        <g transform="translate(34 35)">
+          {[0, 72, 144, 216, 288].map(angle => (
+            <g key={angle} transform={`rotate(${angle})`}>
+              <path d="M-4 4C-17 -24 10 -29 9 -12Q8 -6 -4 4Z" stroke="#842416" strokeWidth="3.8" />
+              <path d="M-4 4C-17 -24 10 -29 9 -12Q8 -6 -4 4Z" stroke="#e46942" strokeWidth="1.4" />
+              <path d="M-3 1C-12 -21 8 -20 6 -12Q6 -7 -3 1Z" stroke="#d49b3c" strokeWidth="2" />
+            </g>
+          ))}
+          <circle r="4.4" fill="#932f20" stroke="#f3c575" strokeWidth="2.3" />
+        </g>
       </g>
+    </svg>
+  );
+}
+
+function Mountains() {
+  return (
+    <svg className="ink-landscape" viewBox="0 0 460 510" aria-hidden="true">
+      <circle cx="123" cy="435" r="19" fill="#c44a26" opacity=".84" />
+      <path fill="#625345" opacity=".22" d="M1 468Q48 458 89 431L97 434 101 430Q144 457 197 469L150 474 54 470Z" />
+      <path fill="#f7ebd8" d="M65 449L91 429 97 432 102 429 122 445 109 442 115 451 98 440 91 447 91 441 77 453 83 443Z" />
+      <path fill="#3c372e" opacity=".45" d="M2 467L24 455 43 464 67 469 43 471 90 473 26 478 7 475ZM7 480L77 478 47 481 108 484 27 483Z" />
+      <path d="M41 432q5 -1 8 3 1 -6 7 -8M59 418q4 0 6 3 3 -6 8 -6" fill="none" stroke="#4a382a" strokeWidth="1.6" />
     </svg>
   );
 }
@@ -48,39 +45,46 @@ function Note() {
 export default function ContactStation({ email, link }: { email: string; link: RefObject<HTMLAnchorElement | null> }) {
   const { language, t } = useLanguage();
   const stage = useRef<HTMLDivElement>(null);
-  const stack = useRef<HTMLDivElement>(null);
-  const playback = useRef<ReturnType<typeof runTypewriter> | null>(null);
   const progress = useRef(0);
-  const [delivered, setDelivered] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const playback = useRef<ReturnType<typeof runInk> | null>(null);
+  const [state, setState] = useState<'writing' | 'paused' | 'landed'>('writing');
+  const note = notes[language];
+  const label = state === 'landed' ? t('Replay ink animation', 'Revoir la calligraphie')
+    : state === 'paused' ? t('Resume writing', 'Reprendre l’écriture') : t('Pause writing', 'Suspendre l’écriture');
 
   useLayoutEffect(() => {
-    if (delivered || !stage.current || !stack.current) return;
-    const animation = runTypewriter(stage.current, stack.current, progress.current, () => setDelivered(true));
-    playback.current = animation;
+    const pen = runInk(stage.current!, language, progress.current, () => setState('landed'));
+    playback.current = pen;
     return () => {
-      progress.current = animation.dispose();
+      progress.current = pen.dispose();
       playback.current = null;
     };
-  }, [language, delivered]);
-  useLayoutEffect(() => playback.current?.pause(paused), [paused, language]);
+  }, [language]);
+  useLayoutEffect(() => playback.current?.pause(state === 'paused'), [language, state]);
 
-  const label = paused ? t('Resume typing', 'Reprendre la frappe') : t('Pause typing', 'Suspendre la frappe');
+  function toggle() {
+    if (state === 'landed') playback.current?.replay();
+    setState(state === 'writing' ? 'paused' : 'writing');
+  }
+
   return (
-    <>
-      <div className="contact-machine" ref={stage} data-finished={delivered}>
-        {!delivered && <div className="machine-page" aria-hidden="true" key={language}><Note /></div>}
-        <Typewriter />
-        {!delivered && <button className="machine-key" type="button" aria-label={label} title={label} onClick={() => setPaused(!paused)}>
-          {paused ? <Play /> : <Pause />}
-        </button>}
+    <div className="ink-station" ref={stage} data-state={state}>
+      <div className="ink-garden" aria-hidden="true">
+        <img src="/assets/contact-cranes.webp" alt="" loading="lazy" decoding="async" width="1122" height="1402" />
+        {Array.from({ length: 7 }, (_, i) => <i key={i} />)}
       </div>
-      <aside className="contact-memo" data-landed={delivered}>
-        <div className="contact-sheet" ref={stack}>
-          <Note />
+      <aside className="contact-memo">
+        <div className="contact-sheet" key={language}>
+          <Mountains />
+          <canvas width="1380" height="1530" role="img" aria-label={[note.title, ...note.reasons.map(lines => lines.join(' ')), note.closing.join(' '), 'Zakaria Oumghar'].join(' ')} />
+          <PaperKnot />
+          <InkQuill />
         </div>
         <BusinessCard email={email} link={link} />
       </aside>
-    </>
+      <button type="button" className="ink-playback" aria-label={label} title={label} onClick={toggle}>
+        {state === 'landed' ? <RotateCcw /> : state === 'paused' ? <Play /> : <Pause />}
+      </button>
+    </div>
   );
 }
