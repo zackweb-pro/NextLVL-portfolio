@@ -57,20 +57,25 @@ try {
   await until("document.querySelector('.case-product-frame img')?.complete && document.querySelector('.case-product-frame img')?.naturalWidth > 0", 'product screenshot');
   await screenshot('nextlvl-case-desktop.png');
   const projects = await evaluate("import('/src/data/projectCaseStudies.ts').then(module => module.PROJECTS.filter(p => !p.confidential).map(p => ({slug:p.slug,nodes:p.architecture.nodes.length,edges:p.architecture.edges.length})))");
-  assert.equal(projects.length, 10);
+  assert.equal(projects.length, 11);
   for (const project of projects) {
     await evaluate(`window.location.hash = '#project/${project.slug}'`);
     await until(`document.querySelector('dialog')?.dataset.project === '${project.slug}' && document.querySelectorAll('.architecture-node').length === ${project.nodes}`, project.slug);
     await delay(120);
     assert.equal(await evaluate("document.querySelectorAll('.architecture-edge').length"), project.edges, `${project.slug}: valid graph connections`);
     assert(await evaluate("Array.from(document.querySelectorAll('.architecture-node-title')).every(text => text.getComputedTextLength() <= 232)"), `${project.slug}: diagram titles fit their nodes`);
-    await until("document.querySelector('.case-product-frame img')?.complete && document.querySelector('.case-product-frame img')?.naturalWidth > 0", `${project.slug} image`);
+    if (project.slug === 'kasbah-oumghar') {
+      assert(await evaluate("!document.querySelector('.case-study a[href$=\"/play.html\"]')"), 'Play link is hidden');
+      assert(await evaluate("Boolean(document.querySelector('.case-product-frame video[controls] track[kind=captions]'))"), 'Game trailer includes captions');
+    } else {
+      await until("document.querySelector('.case-product-frame img')?.complete && document.querySelector('.case-product-frame img')?.naturalWidth > 0", `${project.slug} image`);
+    }
     assert(await evaluate("!document.querySelector('#case-evidence') && !/\\.pdf|README|source-verified|reviewed source/.test(document.querySelector('.case-study').innerText)"), `${project.slug}: research metadata stays off the public page`);
     await evaluate("document.querySelectorAll('.architecture-node')[1].dispatchEvent(new MouseEvent('click', {bubbles:true}))");
     await delay(30);
     assert(await evaluate("document.querySelector('.architecture-node.is-selected .architecture-node-title').textContent === document.querySelector('.architecture-inspector h4').textContent"), `${project.slug}: selection updates the inspector`);
   }
-  console.log('PASS: confidential entry and ten public case studies');
+  console.log('PASS: confidential entry and eleven public case studies');
 
   await evaluate("window.location.hash = '#project/pipelinex'");
   await until("document.title.startsWith('PipelineX')", 'PipelineX page');
@@ -121,7 +126,7 @@ try {
   await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await until("!document.querySelector('.project-details-dialog[open]')", 'Escape closes case study');
-  await until("document.querySelectorAll('.index-open').length === 10 && document.querySelectorAll('.index-private').length === 1", 'index shows one private entry and ten public case studies');
+  await until("document.querySelectorAll('.index-open').length === 11 && document.querySelectorAll('.index-private').length === 1", 'index shows one private entry and eleven public case studies');
   await click('.index-open[aria-label^="View project: FormSaver"]');
   await until("document.title.startsWith('FormSaver') && document.querySelector('dialog[open]')", 'index row opens detail');
   await evaluate("document.querySelector('.case-footer > div > button').click()");

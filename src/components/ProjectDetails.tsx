@@ -1,6 +1,6 @@
 import { portfolioTitle, useLanguage } from '../language';
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { Code2, Globe, Layers3, X } from 'lucide-react';
+import { Code2, Gamepad2, Globe, Layers3, X } from 'lucide-react';
 import type { Project } from '../data/projectCaseStudies';
 import ProjectArchitecture from './ProjectArchitecture';
 import LanguageSwitch from './LanguageSwitch';
@@ -61,10 +61,27 @@ export default function ProjectDetails({ project, nextProject, onClose, onNext }
           <section className="case-intro">
             <div className="case-eyebrow"><span>{t(project.tag)}</span><span>{t(project.context)}</span></div>
             <h1 id="case-study-title">{t(project.headline).split('\n').map((line, index) => <span key={line} className={index ? 'case-title-soft' : ''}>{line}</span>)}</h1>
-            <div className="case-intro-bottom"><p>{t(project.desc)}</p>{primaryLink && <a className="case-primary-link" href={primaryLink.href} target="_blank" rel="noreferrer">{primaryLink.kind === 'Chrome Web Store' ? <Globe size={17} /> : <Code2 size={17} />}{t(primaryLink.kind === 'Chrome Web Store' ? 'View published extension' : 'Explore the source')}</a>}</div>
+            <div className="case-intro-bottom">
+              <p>{t(project.desc)}</p>
+              {project.game?.play
+                ? <a className="case-primary-link" href={project.game.play} target="_blank" rel="noreferrer"><Gamepad2 size={20} />{t('Play the game', 'Jouer')}</a>
+                : primaryLink && <a className="case-primary-link" href={primaryLink.href} target="_blank" rel="noreferrer">{primaryLink.kind === 'Chrome Web Store' ? <Globe size={17} /> : <Code2 size={17} />}{t(primaryLink.kind === 'Chrome Web Store' ? 'View published extension' : 'Explore the source')}</a>}
+            </div>
           </section>
 
-          <figure className="case-product-figure"><div className="case-product-frame"><img src={project.image} alt={t(`${project.title} application interface`, `Interface de ${displayTitle}`)} /></div><figcaption><span>{displayTitle}</span><span>{t("Product interface")}</span></figcaption></figure>
+          <figure className="case-product-figure">
+            <div className="case-product-frame">
+              {project.game
+                ? <video key={project.slug} controls playsInline preload="none" poster={project.image} src={project.game.trailer} aria-label={t('Game trailer', 'Bande-annonce du jeu')}>
+                    <track kind="captions" src={project.game.captions} srcLang="en" label="English" />
+                  </video>
+                : <img src={project.image} alt={t(`${project.title} application interface`, `Interface de ${displayTitle}`)} />}
+            </div>
+            <figcaption>
+              <span>{project.game ? t('Trailer · 32 seconds · Includes the ending', 'Bande-annonce · 32 secondes · Dévoile la fin du jeu') : displayTitle}</span>
+              <span>{project.game ? t('Keyboard or touch in landscape', 'Clavier ou écran tactile en mode paysage') : t('Product interface')}</span>
+            </figcaption>
+          </figure>
 
           <nav className="case-section-nav" aria-label={t("Case study sections")}>
             <button type="button" onClick={() => goToSection('case-overview')}>{t("The project")}</button>

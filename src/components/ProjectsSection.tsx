@@ -6,8 +6,7 @@ import { PROJECTS, type PortfolioProject, type Project } from '../data/projectCa
 import ProjectDetails from './ProjectDetails';
 import ProjectIndex from './ProjectIndex';
 
-const FILTERS = ['All work', 'Web applications', 'Mobile applications', 'Extensions', 'Other'];
-const FEATURED_COUNT = 3;
+const FILTERS = ['All work', 'Web applications', 'Mobile applications', 'Extensions', 'Games', 'Other'];
 const VIEW_KEY = 'zo-project-view';
 type ProjectView = 'gallery' | 'index';
 
@@ -19,7 +18,8 @@ function initialView(): ProjectView {
   }
 }
 
-const featuredOrder = ['ourbusway', 'pipelinex', 'inforisk'];
+const featuredOrder = ['ourbusway', 'pipelinex', 'inforisk', 'kasbah-oumghar'];
+const FEATURED_COUNT = featuredOrder.length;
 const orderedProjects = [
   ...featuredOrder.flatMap(slug => PROJECTS.filter(project => project.slug === slug)),
   ...PROJECTS.filter(project => !featuredOrder.includes(project.slug)),
@@ -42,7 +42,7 @@ export default function ProjectsSection() {
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
-    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.proj-card'));
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>(':scope > *'));
     function packCards() {
       if (!grid) return;
       const gap = parseFloat(getComputedStyle(grid).columnGap);
@@ -149,7 +149,12 @@ export default function ProjectsSection() {
         {projectCount > 0 && (view === 'index'
           ? <ProjectIndex key={filter} projects={filteredProjects} onOpen={openProject} />
           : <div className={`gallery-collection--gallery ${filter === 'All work' ? 'is-curated' : ''}`} ref={gridRef}>
-              {galleryProjects.map(project => <ProjectCard key={project.slug} project={project} onOpen={openProject} />)}
+              {filter === 'All work' && (
+                <div className="gallery-featured">
+                  {galleryProjects.slice(0, FEATURED_COUNT).map(project => <ProjectCard key={project.slug} project={project} onOpen={openProject} />)}
+                </div>
+              )}
+              {galleryProjects.slice(filter === 'All work' ? FEATURED_COUNT : 0).map(project => <ProjectCard key={project.slug} project={project} onOpen={openProject} />)}
             </div>)}
 
         <footer className="projects-actions">
@@ -168,12 +173,24 @@ export default function ProjectsSection() {
 
 function ProjectCard({ project, onOpen }: { project: PortfolioProject; onOpen: (project: Project) => void }) {
   const { t } = useLanguage();
+  const preview = useRef<HTMLVideoElement>(null);
+  const game = !project.confidential && project.game;
   return (
-    <article className={`proj-card ${project.confidential ? 'gallery-private' : 'gallery-screen'}`} ref={revealOnEntry}>
+    <article className={`proj-card ${project.confidential ? 'gallery-private' : 'gallery-screen'}${game ? ' gallery-game' : ''}`} ref={revealOnEntry}
+      onPointerEnter={event => {
+        if (preview.current && event.pointerType === 'mouse' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          void preview.current.play().catch(() => { /* Keep the poster if playback is unavailable. */ });
+        }
+      }}
+      onPointerLeave={() => {
+        if (preview.current && !preview.current.paused) preview.current.load();
+      }}>
       <div className="gallery-art" aria-hidden="true">
         {project.confidential
           ? <LockKeyhole size={28} strokeWidth={1.25} />
-          : <img src={project.image} alt="" loading="lazy" decoding="async" />}
+          : game
+            ? <video ref={preview} src={game.preview} poster={project.image} muted playsInline preload="none" />
+            : <img src={project.image} alt="" loading="lazy" decoding="async" />}
       </div>
       <div className="gallery-caption">
         <p className="gallery-category">{t(project.confidential ? 'Private project' : project.tag)}</p>
@@ -181,6 +198,7 @@ function ProjectCard({ project, onOpen }: { project: PortfolioProject; onOpen: (
         {project.confidential
           ? <span className="confidential-status"><LockKeyhole size={13} aria-hidden="true" /> {t('Confidential')}</span>
           : <>
+              {game && <p className="gallery-game-summary">{t(game.tagline)}</p>}
               <p className="gallery-stack">{project.stack.slice(0, 3).join(' · ')}</p>
               <button className="project-case-open" type="button" onClick={() => onOpen(project)} aria-label={t(`Explore project: ${project.title}`, `Voir le projet ${t(project.title)}`)} aria-haspopup="dialog">
                 <ArrowUpRight size={23} strokeWidth={1.5} aria-hidden="true" />

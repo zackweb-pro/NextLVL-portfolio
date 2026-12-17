@@ -31,6 +31,7 @@ export type Project = {
   tag: string;
   type: string;
   image: string;
+  game?: { tagline: string; play?: string; preview: string; trailer: string; captions: string };
   stack: string[];
   cardStack?: string[];
   desc: string;
@@ -136,6 +137,51 @@ export const PROJECTS: PortfolioProject[] = [
       ], edges: [link('ui', 'api', 'REST'), link('api', 'queue', 'Enqueue', 'async'), link('queue', 'worker', 'Dispatch', 'async'), link('worker', 'runner', 'Execute'), link('runner', 'reports', 'Stage output'), link('worker', 'state', 'State'), link('api', 'reports', 'Read results')],
     },
     sources: [report('main (4).pdf · SecureDevOps report', '§8.1–8.3, pp. 16–18: execution architecture; §11, pp. 31–35: actual stack and security tools'), repository('SecureDevOps-pfa/SecureDevOps', 'README: admission states, isolation model, supported inputs, and pipeline stages')],
+  },
+  {
+    n: '12', slug: 'kasbah-oumghar', title: 'Kasbah Oumghar', categories: ['Games'], tag: 'Browser game · 2D platformer',
+    type: 'game', image: '/assets/projects/kasbah-oumghar/cover.png', accent: '#e9964a',
+    game: {
+      tagline: 'Two roads, two guardians, one olive stone.',
+      // play: '/assets/projects/kasbah-oumghar/play.html',
+      preview: '/assets/projects/kasbah-oumghar/preview.mp4',
+      trailer: '/assets/projects/kasbah-oumghar/trailer.mp4',
+      captions: '/assets/projects/kasbah-oumghar/trailer.en.vtt',
+    },
+    stack: ['TypeScript', 'Canvas 2D', 'React 19', 'Web Audio API', 'Vite'],
+    headline: 'Kasbah Oumghar.\nThe Way Home.', context: 'The Way Home',
+    desc: 'Carry an olive stone across the rooftops of a kasbah. Catch ledges, dash past two guardians and find the blue door of the family farm.',
+    challenge: 'A jump can miss a rooftop by a single frame. How do you give the player a second chance without making the controls feel loose?',
+    delivery: 'Two connected levels take the traveler from the Sunset Ramparts to the Night Road. Play in a browser with a keyboard or use touch controls in landscape.',
+    contribution: 'I separated movement from drawing and anchored each hand to the ledge during a climb. The traveler can swing below the roof while both palms stay on the stone.',
+    capabilities: [
+      { title: 'Catch a ledge', text: 'Grab the edge of a rooftop, hang for a moment and pull yourself up.' },
+      { title: 'Find a way past', text: 'Read a guard’s warning, then dash away or bounce off the guard with a downward strike.' },
+      { title: 'Return to a lantern', text: 'A lit lantern marks a checkpoint. The browser saves progress locally when storage is available.' },
+    ],
+    decisions: [
+      { title: 'Give a jump a little time', text: 'The game accepts a jump up to 150 ms before landing or 100 ms after leaving a ledge. Release early for a shorter jump.' },
+      { title: 'Draw the stonework once', text: 'An offscreen canvas holds the buildings. The camera crops that image as the traveler moves, while the sky scrolls independently.' },
+      { title: 'Replay the journey in tests', text: 'A suite of 24 tests replays both levels and checks movement, ledge grabs, checkpoint safety and the final planting sequence.' },
+    ],
+    scopeNote: 'The playable build runs entirely in the browser.',
+    architecture: {
+      title: 'From a key press to a rooftop leap.', caption: 'The simulation runs independently of the display refresh rate.',
+      lanes: ['Controls', 'Simulation', 'Game state', 'Picture and sound'],
+      nodes: [
+        component('input', 0, 1, 'Player controls', 'React 19', 'Keyboard and touch controls send movement and action requests to the game.', 'client'),
+        component('step', 1, 1, 'Fixed time step', 'TypeScript · 120 Hz', 'Movement and collisions advance in steps of 1/120 of a second.'),
+        component('world', 2, 0, 'Level and characters', 'TypeScript', 'The game tracks positions, ledge grips, enemies and active lanterns.'),
+        component('save', 2, 2, 'Checkpoint', 'localStorage', 'The save records the level, lantern, collected jewels and defeated opponents.', 'data'),
+        component('scene', 3, 0, 'Scene renderer', 'Canvas 2D · 640 × 360', 'The renderer layers the moving sky, stonework and visible characters.', 'client'),
+        component('audio', 3, 2, 'Sound effects', 'Web Audio API', 'The game reuses synthesized sounds for jumps, impacts and jewel chimes.'),
+      ],
+      edges: [
+        link('input', 'step', 'Player actions'), link('step', 'world', 'Updated positions'),
+        link('world', 'save', 'Progress'), link('world', 'scene', 'Visible objects'), link('world', 'audio', 'Game events'),
+      ],
+    },
+    sources: [],
   },
   {
     n: '04', slug: 'serviq', title: 'ServiQ', categories: ['Web applications'], tag: 'Internship · Industrial services', type: 'nova', image: '/assets/projects/STAGE_2A.png', accent: '#58b8cc',
